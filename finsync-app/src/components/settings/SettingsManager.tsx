@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { PasswordInput } from "@/components/PasswordInput";
+import { Toggle } from "@/components/Toggle";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function SettingsManager({
   initialName,
@@ -77,23 +79,23 @@ export function SettingsManager({
     <div className="max-w-md space-y-6">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+        className="animate-fade-up space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Profile</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Name
           </label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Username
           </label>
           <input
@@ -103,29 +105,29 @@ export function SettingsManager({
             maxLength={20}
             pattern="[a-zA-Z0-9_]+"
             title="Letters, numbers, and underscores only"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Email
           </label>
           <input
             value={email}
             disabled
-            className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-400"
+            className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-400 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-500"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Currency
           </label>
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             {SUPPORTED_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -135,17 +137,13 @@ export function SettingsManager({
           </select>
         </div>
 
-        <div className="rounded-lg bg-gray-50 p-3">
-          <label className="flex items-start gap-2 text-sm text-gray-700">
-            <input
-              type="checkbox"
-              checked={convertCurrency}
-              onChange={(e) => setConvertCurrency(e.target.checked)}
-              className="mt-0.5"
-            />
-            Convert amounts using live exchange rates
-          </label>
-          <p className="mt-1.5 text-xs text-gray-400">
+        <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+          <Toggle
+            checked={convertCurrency}
+            onChange={setConvertCurrency}
+            label="Convert amounts using live exchange rates"
+          />
+          <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
             FinSync assumes amounts were entered in Nigerian Naira. Turn this
             on to view them converted to your selected currency at today&apos;s
             rate — turn it off to just change the currency symbol.
@@ -163,12 +161,12 @@ export function SettingsManager({
 
       <form
         onSubmit={handlePasswordSubmit}
-        className="animate-fade-up space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+        className="animate-fade-up space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Change password</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Current password
           </label>
           <PasswordInput
@@ -180,7 +178,7 @@ export function SettingsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             New password
           </label>
           <PasswordInput
@@ -190,7 +188,7 @@ export function SettingsManager({
             value={newPassword}
             onChange={setNewPassword}
           />
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
             At least 8 characters, with a letter and a number.
           </p>
         </div>
@@ -198,11 +196,16 @@ export function SettingsManager({
         <button
           type="submit"
           disabled={passwordPending}
-          className="w-full rounded-lg bg-gray-900 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-gray-800 disabled:opacity-60"
+          className="w-full rounded-lg bg-gray-900 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-gray-800 disabled:opacity-60 dark:bg-gray-700 dark:hover:bg-gray-600"
         >
           {passwordPending ? "Changing…" : "Change password"}
         </button>
       </form>
+
+      <div className="animate-fade-up space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <h2 className="text-sm font-semibold">Appearance</h2>
+        <ThemeToggle label />
+      </div>
     </div>
   );
 }

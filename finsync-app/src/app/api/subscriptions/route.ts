@@ -12,7 +12,7 @@ export async function GET() {
   });
 
   return Response.json(
-    subscriptions.map((s) => ({ ...s, amount: Number(s.amount) }))
+    subscriptions.map((s) => ({ ...s, amount: s.amount }))
   );
 }
 
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   });
 
   return Response.json(
-    { ...subscription, amount: Number(subscription.amount) },
+    { ...subscription, amount: subscription.amount },
     { status: 201 }
   );
 }

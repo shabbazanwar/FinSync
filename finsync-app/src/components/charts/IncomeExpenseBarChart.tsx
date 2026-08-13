@@ -10,8 +10,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_INK, SERIES_EXPENSE, SERIES_INCOME } from "@/lib/chartColors";
+import { chartInk, seriesColors } from "@/lib/chartColors";
 import { formatCurrency } from "@/lib/format";
+import { useTheme } from "@/components/ThemeProvider";
 
 type MonthPoint = { month: string; income: number; expense: number };
 
@@ -24,20 +25,24 @@ export function IncomeExpenseBarChart({
   currency: string;
   rate: number;
 }) {
+  const { theme } = useTheme();
+  const ink = chartInk(theme);
+  const series = seriesColors(theme);
+
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} barGap={4}>
-        <CartesianGrid vertical={false} stroke={CHART_INK.gridline} />
+        <CartesianGrid vertical={false} stroke={ink.gridline} />
         <XAxis
           dataKey="month"
           tickLine={false}
-          axisLine={{ stroke: CHART_INK.gridline }}
-          tick={{ fontSize: 12, fill: CHART_INK.muted }}
+          axisLine={{ stroke: ink.gridline }}
+          tick={{ fontSize: 12, fill: ink.muted }}
         />
         <YAxis
           tickLine={false}
           axisLine={false}
-          tick={{ fontSize: 12, fill: CHART_INK.muted }}
+          tick={{ fontSize: 12, fill: ink.muted }}
           tickFormatter={(v: number) => formatCurrency(v, currency, rate)}
           width={90}
         />
@@ -46,20 +51,22 @@ export function IncomeExpenseBarChart({
           contentStyle={{
             fontSize: 12,
             borderRadius: 8,
-            borderColor: CHART_INK.gridline,
+            borderColor: ink.gridline,
+            backgroundColor: ink.surface,
+            color: ink.primary,
           }}
         />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <Legend wrapperStyle={{ fontSize: 12, color: ink.secondary }} />
         <Bar
           dataKey="income"
           name="Income"
-          fill={SERIES_INCOME}
+          fill={series.income}
           radius={[4, 4, 0, 0]}
         />
         <Bar
           dataKey="expense"
           name="Expense"
-          fill={SERIES_EXPENSE}
+          fill={series.expense}
           radius={[4, 4, 0, 0]}
         />
       </BarChart>

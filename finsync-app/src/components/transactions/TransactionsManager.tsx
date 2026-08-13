@@ -53,7 +53,7 @@ export function TransactionsManager({
     setEditingId(t.id);
     setForm({
       type: t.type,
-      amount: String(t.amount),
+      amount: String(t.amount / 100),
       category: t.category,
       note: t.note ?? "",
       date: t.date.slice(0, 10),
@@ -76,7 +76,7 @@ export function TransactionsManager({
     setPending(true);
     const payload = {
       type: form.type,
-      amount,
+      amount: Math.round(amount * 100),
       category: form.category,
       note: form.note || undefined,
       date: form.date,
@@ -121,7 +121,7 @@ export function TransactionsManager({
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">
           {editingId ? "Edit transaction" : "Add transaction"}
@@ -146,8 +146,8 @@ export function TransactionsManager({
                 form.type === type
                   ? type === "INCOME"
                     ? "bg-emerald-600 text-white"
-                    : "bg-gray-900 text-white"
-                  : "bg-gray-100 text-gray-600"
+                    : "bg-gray-900 text-white dark:bg-gray-700"
+                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
               }`}
             >
               {type === "INCOME" ? "Income" : "Expense"}
@@ -156,7 +156,7 @@ export function TransactionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Amount
           </label>
           <input
@@ -166,12 +166,12 @@ export function TransactionsManager({
             required
             value={form.amount}
             onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
           <select
@@ -179,7 +179,7 @@ export function TransactionsManager({
             onChange={(e) =>
               setForm((f) => ({ ...f, category: e.target.value }))
             }
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             {categories.map((c) => (
               <option key={c} value={c}>
@@ -190,7 +190,7 @@ export function TransactionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Date
           </label>
           <input
@@ -198,18 +198,18 @@ export function TransactionsManager({
             required
             value={form.date}
             onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Note (optional)
           </label>
           <input
             value={form.note}
             onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
@@ -225,7 +225,7 @@ export function TransactionsManager({
             <button
               type="button"
               onClick={resetForm}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition-colors duration-150 hover:bg-gray-50"
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 transition-colors duration-150 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               Cancel
             </button>
@@ -233,9 +233,9 @@ export function TransactionsManager({
         </div>
       </form>
 
-      <div className="animate-fade-up overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs font-medium text-gray-500">
+      <div className="animate-fade-up overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead className="bg-gray-50 text-left text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
             <tr>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Category</th>
@@ -244,10 +244,10 @@ export function TransactionsManager({
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {transactions.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-gray-400 dark:text-gray-500">
                   No transactions yet.
                 </td>
               </tr>
@@ -261,16 +261,16 @@ export function TransactionsManager({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
                   transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="hover:bg-gray-50"
+                  className="hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
-                  <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                  <td className="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-gray-300">
                     {formatDate(t.date)}
                   </td>
                   <td className="px-4 py-3">{t.category}</td>
-                  <td className="px-4 py-3 text-gray-500">{t.note || "—"}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{t.note || "—"}</td>
                   <td
                     className={`px-4 py-3 text-right font-medium whitespace-nowrap tabular-nums ${
-                      t.type === "INCOME" ? "text-emerald-600" : "text-gray-900"
+                      t.type === "INCOME" ? "text-emerald-600" : "text-gray-900 dark:text-gray-50"
                     }`}
                   >
                     {t.type === "INCOME" ? "+" : "-"}
@@ -280,14 +280,14 @@ export function TransactionsManager({
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => startEdit(t)}
-                        className="text-gray-400 transition-colors hover:text-emerald-600"
+                        className="text-gray-400 transition-colors hover:text-emerald-600 dark:text-gray-500"
                         aria-label="Edit"
                       >
                         <HiOutlinePencil className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(t.id)}
-                        className="text-gray-400 transition-colors hover:text-red-600"
+                        className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                         aria-label="Delete"
                       >
                         <HiOutlineTrash className="h-4 w-4" />

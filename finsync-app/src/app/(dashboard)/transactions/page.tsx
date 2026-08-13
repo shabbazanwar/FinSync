@@ -20,7 +20,7 @@ export default async function TransactionsPage() {
         initialTransactions={transactions.map((t) => ({
           id: t.id,
           type: t.type,
-          amount: Number(t.amount),
+          amount: t.amount,
           category: t.category,
           note: t.note,
           date: t.date.toISOString(),

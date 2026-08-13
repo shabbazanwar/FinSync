@@ -37,7 +37,7 @@ export default function LoginPage() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+      className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900"
     >
       <h2 className="text-lg font-semibold">Log in</h2>
 
@@ -50,7 +50,7 @@ export default function LoginPage() {
           required
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
       </div>
 
@@ -74,9 +74,9 @@ export default function LoginPage() {
         {pending ? "Logging in…" : "Log in"}
       </button>
 
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-medium text-emerald-700">
+        <Link href="/signup" className="font-medium text-emerald-700 dark:text-emerald-400">
           Sign up
         </Link>
       </p>

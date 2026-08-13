@@ -31,8 +31,8 @@ export async function PATCH(
 
   return Response.json({
     ...goal,
-    targetAmount: Number(goal.targetAmount),
-    currentAmount: Number(goal.currentAmount),
+    targetAmount: goal.targetAmount,
+    currentAmount: goal.currentAmount,
   });
 }
 

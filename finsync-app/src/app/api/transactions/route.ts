@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   });
 
   return Response.json(
-    transactions.map((t) => ({ ...t, amount: Number(t.amount) }))
+    transactions.map((t) => ({ ...t, amount: t.amount }))
   );
 }
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   });
 
   return Response.json(
-    { ...transaction, amount: Number(transaction.amount) },
+    { ...transaction, amount: transaction.amount },
     { status: 201 }
   );
 }

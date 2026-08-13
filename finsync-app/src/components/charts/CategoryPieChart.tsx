@@ -1,8 +1,9 @@
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { colorForCategory, CHART_INK } from "@/lib/chartColors";
+import { colorForCategory, chartInk } from "@/lib/chartColors";
 import { formatCurrency } from "@/lib/format";
+import { useTheme } from "@/components/ThemeProvider";
 
 type Slice = { category: string; amount: number };
 
@@ -15,11 +16,13 @@ export function CategoryPieChart({
   currency: string;
   rate: number;
 }) {
+  const { theme } = useTheme();
+  const ink = chartInk(theme);
   const total = data.reduce((sum, d) => sum + d.amount, 0);
 
   if (data.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-gray-400">
+      <p className="py-12 text-center text-sm text-gray-400 dark:text-gray-500">
         No expenses in this period yet.
       </p>
     );
@@ -36,11 +39,11 @@ export function CategoryPieChart({
             innerRadius={55}
             outerRadius={90}
             paddingAngle={2}
-            stroke={CHART_INK.surface}
+            stroke={ink.surface}
             strokeWidth={2}
           >
             {data.map((d) => (
-              <Cell key={d.category} fill={colorForCategory(d.category)} />
+              <Cell key={d.category} fill={colorForCategory(d.category, theme)} />
             ))}
           </Pie>
           <Tooltip
@@ -51,7 +54,9 @@ export function CategoryPieChart({
             contentStyle={{
               fontSize: 12,
               borderRadius: 8,
-              borderColor: CHART_INK.gridline,
+              borderColor: ink.gridline,
+              backgroundColor: ink.surface,
+              color: ink.primary,
             }}
           />
         </PieChart>
@@ -66,16 +71,16 @@ export function CategoryPieChart({
               key={d.category}
               className="flex items-center justify-between text-sm"
             >
-              <span className="flex items-center gap-2 text-gray-600">
+              <span className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: colorForCategory(d.category) }}
+                  style={{ backgroundColor: colorForCategory(d.category, theme) }}
                 />
                 {d.category}
               </span>
-              <span className="text-gray-900">
+              <span className="text-gray-900 dark:text-gray-50">
                 {formatCurrency(d.amount, currency, rate)}{" "}
-                <span className="text-gray-400">
+                <span className="text-gray-400 dark:text-gray-500">
                   ({total > 0 ? Math.round((d.amount / total) * 100) : 0}%)
                 </span>
               </span>

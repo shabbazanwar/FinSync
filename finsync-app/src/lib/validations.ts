@@ -32,9 +32,12 @@ export const signUpSchema = z.object({
     .regex(/[0-9]/, "Password must contain a number"),
 });
 
+// Amounts are minor units (kobo) from here on — the client converts on
+// submit (see the manager components), so a non-integer here means the
+// client forgot to convert rather than a value we should silently accept.
 export const transactionSchema = z.object({
   type: z.enum(["INCOME", "EXPENSE"]),
-  amount: z.number().positive(),
+  amount: z.number().int().positive(),
   category: z.string().trim().min(1),
   note: z.string().trim().optional(),
   date: z.coerce.date(),
@@ -42,32 +45,42 @@ export const transactionSchema = z.object({
 
 export const budgetSchema = z.object({
   category: z.string().trim().min(1),
-  monthlyLimit: z.number().positive(),
+  monthlyLimit: z.number().int().positive(),
   month: z.number().int().min(1).max(12),
   year: z.number().int().min(2000),
 });
 
 export const savingsGoalSchema = z.object({
   title: z.string().trim().min(1),
-  targetAmount: z.number().positive(),
-  currentAmount: z.number().nonnegative().optional(),
+  targetAmount: z.number().int().positive(),
+  currentAmount: z.number().int().nonnegative().optional(),
   deadline: z.coerce.date().optional(),
 });
 
 export const subscriptionSchema = z.object({
   name: z.string().trim().min(1),
-  amount: z.number().positive(),
+  amount: z.number().int().positive(),
   billingCycle: z.enum(["WEEKLY", "MONTHLY", "YEARLY"]),
   nextBillingDate: z.coerce.date(),
   category: z.string().trim().min(1),
   active: z.boolean().optional(),
 });
 
+export const recurringTransactionSchema = z.object({
+  type: z.enum(["INCOME", "EXPENSE"]),
+  amount: z.number().int().positive(),
+  category: z.string().trim().min(1),
+  note: z.string().trim().optional(),
+  frequency: z.enum(["WEEKLY", "MONTHLY", "YEARLY"]),
+  nextRunDate: z.coerce.date(),
+  active: z.boolean().optional(),
+});
+
 export const investmentSchema = z.object({
   name: z.string().trim().min(1),
   type: z.enum(["STOCK", "ETF", "MUTUAL_FUND", "CRYPTO", "REAL_ESTATE", "OTHER"]),
-  costBasis: z.number().positive(),
-  currentValue: z.number().nonnegative(),
+  costBasis: z.number().int().positive(),
+  currentValue: z.number().int().nonnegative(),
 });
 
 export const userSettingsSchema = z.object({

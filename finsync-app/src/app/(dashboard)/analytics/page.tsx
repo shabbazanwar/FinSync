@@ -21,10 +21,10 @@ export default async function AnalyticsPage() {
 
   const totalIncome = transactions
     .filter((t) => t.type === "INCOME")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
+    .reduce((sum, t) => sum + t.amount, 0);
   const totalExpense = transactions
     .filter((t) => t.type === "EXPENSE")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
+    .reduce((sum, t) => sum + t.amount, 0);
   const netSavings = totalIncome - totalExpense;
   const savingsRate = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0;
 
@@ -33,7 +33,7 @@ export default async function AnalyticsPage() {
     if (t.type !== "EXPENSE") continue;
     categoryTotals.set(
       t.category,
-      (categoryTotals.get(t.category) ?? 0) + Number(t.amount)
+      (categoryTotals.get(t.category) ?? 0) + t.amount
     );
   }
   const pieData = Array.from(categoryTotals, ([category, amount]) => ({
@@ -48,12 +48,12 @@ export default async function AnalyticsPage() {
   const monthlySeries = monthBuckets.map(({ key, label }) => {
     const income = transactions
       .filter((t) => t.type === "INCOME" && format(t.date, "yyyy-MM") === key)
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+      .reduce((sum, t) => sum + t.amount, 0);
     const expense = transactions
       .filter(
         (t) => t.type === "EXPENSE" && format(t.date, "yyyy-MM") === key
       )
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+      .reduce((sum, t) => sum + t.amount, 0);
     return { month: label, income, expense, net: income - expense };
   });
 
@@ -88,7 +88,7 @@ export default async function AnalyticsPage() {
         />
       </div>
 
-      <div className="animate-fade-up stagger-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+      <div className="animate-fade-up stagger-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
         <h2 className="mb-4 text-sm font-semibold">Spending trend</h2>
         <TrendLineChart
           data={monthlySeries.map(({ month, net }) => ({ month, net }))}
@@ -98,14 +98,14 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="animate-fade-up stagger-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <div className="animate-fade-up stagger-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">
             Spending by category (12 months)
           </h2>
           <CategoryPieChart data={pieData} currency={currency} rate={rate} />
         </div>
 
-        <div className="animate-fade-up stagger-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <div className="animate-fade-up stagger-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">Income vs expense</h2>
           <IncomeExpenseBarChart
             data={monthlySeries.map(({ month, income, expense }) => ({

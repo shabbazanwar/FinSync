@@ -17,7 +17,7 @@ export async function GET() {
   });
 
   return Response.json(
-    budgets.map((b) => ({ ...b, monthlyLimit: Number(b.monthlyLimit) }))
+    budgets.map((b) => ({ ...b, monthlyLimit: b.monthlyLimit }))
   );
 }
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       data: { ...parsed.data, userId: session.user.id },
     });
     return Response.json(
-      { ...budget, monthlyLimit: Number(budget.monthlyLimit) },
+      { ...budget, monthlyLimit: budget.monthlyLimit },
       { status: 201 }
     );
   } catch {

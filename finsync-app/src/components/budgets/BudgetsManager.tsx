@@ -48,7 +48,7 @@ export function BudgetsManager({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         category,
-        monthlyLimit: limit,
+        monthlyLimit: Math.round(limit * 100),
         month: now.getMonth() + 1,
         year: now.getFullYear(),
       }),
@@ -81,18 +81,18 @@ export function BudgetsManager({
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Set a monthly budget</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             {availableCategories.map((c) => (
               <option key={c} value={c}>
@@ -103,7 +103,7 @@ export function BudgetsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Monthly limit
           </label>
           <input
@@ -113,7 +113,7 @@ export function BudgetsManager({
             required
             value={monthlyLimit}
             onChange={(e) => setMonthlyLimit(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
@@ -130,7 +130,7 @@ export function BudgetsManager({
 
       <div className="space-y-3">
         {budgets.length === 0 && (
-          <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm">
+          <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
             No budgets set for this month yet.
           </p>
         )}
@@ -146,26 +146,26 @@ export function BudgetsManager({
                 animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
                 exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md"
+                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-sm font-medium">{b.category}</span>
                   <div className="flex items-center gap-3">
                     <span
-                      className={`text-sm tabular-nums ${over ? "text-red-600" : "text-gray-500"}`}
+                      className={`text-sm tabular-nums ${over ? "text-red-600 dark:text-red-400" : "text-gray-500 dark:text-gray-400"}`}
                     >
                       {formatCurrency(b.spent, currency, rate)} / {formatCurrency(b.monthlyLimit, currency, rate)}
                     </span>
                     <button
                       onClick={() => handleDelete(b.id)}
-                      className="text-gray-400 transition-colors hover:text-red-600"
+                      className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                       aria-label="Delete"
                     >
                       <HiOutlineTrash className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                   <motion.div
                     className={`h-full rounded-full ${over ? "bg-red-500" : "bg-emerald-500"}`}
                     initial={{ width: 0 }}
@@ -174,7 +174,7 @@ export function BudgetsManager({
                   />
                 </div>
                 {over && (
-                  <p className="mt-1.5 text-xs text-red-600">
+                  <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
                     Over budget by {formatCurrency(b.spent - b.monthlyLimit, currency, rate)}
                   </p>
                 )}

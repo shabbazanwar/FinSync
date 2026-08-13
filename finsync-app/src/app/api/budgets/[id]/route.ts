@@ -25,7 +25,7 @@ export async function PATCH(
   }
 
   const budget = await prisma.budget.update({ where: { id }, data: parsed.data });
-  return Response.json({ ...budget, monthlyLimit: Number(budget.monthlyLimit) });
+  return Response.json({ ...budget, monthlyLimit: budget.monthlyLimit });
 }
 
 export async function DELETE(

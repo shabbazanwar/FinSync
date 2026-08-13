@@ -14,8 +14,8 @@ export async function GET() {
   return Response.json(
     goals.map((g) => ({
       ...g,
-      targetAmount: Number(g.targetAmount),
-      currentAmount: Number(g.currentAmount),
+      targetAmount: g.targetAmount,
+      currentAmount: g.currentAmount,
     }))
   );
 }
@@ -40,8 +40,8 @@ export async function POST(request: Request) {
   return Response.json(
     {
       ...goal,
-      targetAmount: Number(goal.targetAmount),
-      currentAmount: Number(goal.currentAmount),
+      targetAmount: goal.targetAmount,
+      currentAmount: goal.currentAmount,
     },
     { status: 201 }
   );

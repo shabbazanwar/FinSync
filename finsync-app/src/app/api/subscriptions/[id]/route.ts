@@ -29,7 +29,7 @@ export async function PATCH(
     data: parsed.data,
   });
 
-  return Response.json({ ...subscription, amount: Number(subscription.amount) });
+  return Response.json({ ...subscription, amount: subscription.amount });
 }
 
 export async function DELETE(

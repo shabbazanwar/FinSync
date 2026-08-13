@@ -1,19 +1,24 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  HiOutlineAcademicCap,
+  HiOutlineBriefcase,
   HiOutlineChartBar,
   HiOutlineChartPie,
-  HiOutlineCheckCircle,
   HiOutlineClock,
   HiOutlineCreditCard,
   HiOutlineFlag,
+  HiOutlineHome,
   HiOutlineSwitchHorizontal,
   HiOutlineTrendingUp,
 } from "react-icons/hi";
 import { auth } from "@/auth";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { HeroPreviewPanel } from "@/components/marketing/HeroPreviewPanel";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
+import { Reveal } from "@/components/marketing/Reveal";
+import { StatCounter } from "@/components/marketing/StatCounter";
 import {
   BudgetSpotlightMockup,
   ForecastSpotlightMockup,
@@ -58,6 +63,40 @@ const features = [
   },
 ];
 
+const stats = [
+  { value: 6, suffix: "", label: "Financial modules" },
+  { value: 12, suffix: "", label: "Month forecast horizon" },
+  { value: 8, suffix: "", label: "Currencies supported" },
+  { value: 2, suffix: "", label: "Themes — light & dark" },
+];
+
+const personas = [
+  {
+    icon: HiOutlineAcademicCap,
+    title: "The student",
+    description:
+      "Keep a tight budget on a tight income — see exactly where a limited allowance goes.",
+  },
+  {
+    icon: HiOutlineBriefcase,
+    title: "The freelancer",
+    description:
+      "Income that varies month to month, tracked alongside every business and personal expense.",
+  },
+  {
+    icon: HiOutlineHome,
+    title: "The saver",
+    description:
+      "Set a goal with a deadline — a house deposit, an emergency fund — and watch it fill up.",
+  },
+  {
+    icon: HiOutlineTrendingUp,
+    title: "The investor",
+    description:
+      "Cash, holdings, gain and loss — your whole net worth in one dashboard, not five apps.",
+  },
+];
+
 const steps = [
   {
     number: "1",
@@ -77,30 +116,10 @@ const steps = [
   },
 ];
 
-const techStack = [
-  "Next.js 16",
-  "PostgreSQL",
-  "Prisma 7",
-  "Auth.js",
-  "Tailwind CSS",
-  "Recharts",
-];
-
 const roadmap = [
-  "Recurring transactions — auto-log rent, salary and other regulars",
   "CSV / PDF export of reports",
   "Receipt scanning with OCR",
   "LLM-generated insights, replacing the current rule-based ones",
-  "Dark mode",
-];
-
-const highlights = [
-  "Full-stack Next.js 16 App Router — Server Components for data, Route Handlers for a REST API",
-  "Auth.js authentication — bcrypt-hashed passwords, JWT sessions, protected routes",
-  "PostgreSQL + Prisma 7 — a fully typed data layer over a real relational schema",
-  "Zod-validated API routes for every resource: transactions, budgets, goals, subscriptions, investments",
-  "Custom data visualization — Recharts with an accessible, colorblind-safe palette",
-  "Animated, responsive UI built with Tailwind CSS v4 and Motion",
 ];
 
 export default async function Home() {
@@ -128,6 +147,7 @@ export default async function Home() {
               </a>
             </nav>
             <nav className="flex items-center gap-3">
+              <ThemeToggle className="rounded-full p-2 text-white/90 transition-colors hover:bg-white/10 hover:text-white" />
               <Link
                 href="/login"
                 className="rounded-full px-4 py-2 text-sm font-medium text-white/90 hover:text-white"
@@ -182,7 +202,7 @@ export default async function Home() {
 
         {/* Wave divider */}
         <svg
-          className="absolute right-0 bottom-0 left-0 h-16 w-full text-gray-50"
+          className="absolute right-0 bottom-0 left-0 h-16 w-full text-gray-50 dark:text-gray-950"
           viewBox="0 0 1440 100"
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -194,25 +214,6 @@ export default async function Home() {
         </svg>
       </section>
 
-      {/* Tech stack strip */}
-      <div className="border-b border-gray-200 bg-gray-50 py-6">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 px-6 sm:flex-row sm:justify-center sm:gap-6">
-          <span className="text-xs font-medium tracking-wide text-gray-400 uppercase">
-            Built with
-          </span>
-          <div className="flex flex-wrap justify-center gap-2">
-            {techStack.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Features */}
       <main
         id="features"
@@ -221,7 +222,7 @@ export default async function Home() {
         <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
           Everything in one place
         </p>
-        <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+        <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
           One dashboard for your entire financial life
         </h2>
 
@@ -229,167 +230,183 @@ export default async function Home() {
           {features.map(({ icon: Icon, title, description }, i) => (
             <div
               key={title}
-              className="animate-fade-up rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+              className="animate-fade-up rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               style={{ animationDelay: `${i * 80}ms` }}
             >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-              <p className="mt-1 text-xs text-gray-500">{description}</p>
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-50">{title}</h3>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{description}</p>
             </div>
           ))}
         </div>
       </main>
 
+      {/* By the numbers */}
+      <section className="bg-emerald-600 px-6 py-14 sm:px-10">
+        <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-4">
+          {stats.map((stat, i) => (
+            <Reveal
+              key={stat.label}
+              delay={i * 0.08}
+              className="text-center"
+            >
+              <p className="text-4xl font-bold text-white tabular-nums sm:text-5xl">
+                <StatCounter target={stat.value} suffix={stat.suffix} />
+              </p>
+              <p className="mt-2 text-sm font-medium text-emerald-50">
+                {stat.label}
+              </p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
       {/* Product spotlight */}
-      <section className="bg-white px-6 py-20 sm:px-10">
+      <section className="bg-white px-6 py-20 sm:px-10 dark:bg-gray-950">
         <div className="mx-auto max-w-5xl space-y-20">
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="animate-fade-up text-center lg:text-left">
-              <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
+            <Reveal className="text-center lg:text-left">
+              <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
                 Budgets
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
                 Budgets that keep you honest
               </h2>
-              <p className="mt-3 text-gray-500">
+              <p className="mt-3 text-gray-500 dark:text-gray-400">
                 Set a limit per category and watch it fill up as you spend.
                 Go over, and it turns red — no surprises at the end of the
                 month.
               </p>
-            </div>
-            <div
-              className="animate-fade-up"
-              style={{ animationDelay: "120ms" }}
-            >
+            </Reveal>
+            <Reveal delay={0.12}>
               <BudgetSpotlightMockup />
-            </div>
+            </Reveal>
           </div>
 
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="order-2 lg:order-1">
+            <Reveal className="order-2 lg:order-1">
               <ForecastSpotlightMockup />
-            </div>
-            <div className="order-1 text-center lg:order-2 lg:text-left">
-              <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
+            </Reveal>
+            <Reveal
+              delay={0.12}
+              className="order-1 text-center lg:order-2 lg:text-left"
+            >
+              <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
                 Forecast
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
                 See where you&apos;re headed
               </h2>
-              <p className="mt-3 text-gray-500">
+              <p className="mt-3 text-gray-500 dark:text-gray-400">
                 FinSync projects your balance 12 months out from your real
                 spending average and active subscriptions — not a guess.
               </p>
-            </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Who it's for */}
+      <section className="bg-gray-50 px-6 py-20 sm:px-10 dark:bg-gray-950">
+        <div className="mx-auto max-w-5xl text-center">
+          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+            Who it&apos;s for
+          </p>
+          <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
+            Built for however you manage money
+          </h2>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {personas.map(({ icon: Icon, title, description }, i) => (
+              <Reveal key={title} delay={i * 0.08}>
+                <div className="h-full rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-50">
+                    {title}
+                  </h3>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {description}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-16 bg-white px-6 py-20 sm:px-10">
+      <section id="how-it-works" className="scroll-mt-16 bg-white px-6 py-20 sm:px-10 dark:bg-gray-950">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
+          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
             How it works
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
             Up and running in under two minutes
           </h2>
 
           <div className="mt-12 grid gap-10 sm:grid-cols-3">
             {steps.map((step, i) => (
-              <div
-                key={step.number}
-                className="animate-fade-up relative"
-                style={{ animationDelay: `${i * 120}ms` }}
-              >
+              <Reveal key={step.number} delay={i * 0.12} className="relative">
                 {i < steps.length - 1 && (
                   <div
-                    className="absolute top-6 left-[calc(50%+28px)] hidden h-px w-[calc(100%-56px)] bg-gray-200 sm:block"
+                    className="absolute top-6 left-[calc(50%+28px)] hidden h-px w-[calc(100%-56px)] bg-gray-200 sm:block dark:bg-gray-800"
                     aria-hidden="true"
                   />
                 )}
                 <div className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold text-white">
                   {step.number}
                 </div>
-                <h3 className="mt-4 text-sm font-semibold text-gray-900">
+                <h3 className="mt-4 text-sm font-semibold text-gray-900 dark:text-gray-50">
                   {step.title}
                 </h3>
-                <p className="mt-1 text-xs text-gray-500">{step.description}</p>
-              </div>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{step.description}</p>
+              </Reveal>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Built for developers */}
-      <section className="bg-gray-900 px-6 py-20 sm:px-10">
-        <div className="mx-auto max-w-4xl">
-          <div className="text-center">
-            <p className="text-xs font-semibold tracking-widest text-emerald-400 uppercase">
-              Under the hood
-            </p>
-            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
-              Built to be a real portfolio piece
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-gray-400">
-              FinSync isn&apos;t just a UI mockup — every feature on this page
-              is backed by a working API and a real database.
-            </p>
-          </div>
-
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2">
-            {highlights.map((item, i) => (
-              <li
-                key={item}
-                className="animate-fade-up flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4"
-                style={{ animationDelay: `${i * 70}ms` }}
-              >
-                <HiOutlineCheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-                <span className="text-sm text-gray-300">{item}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
       {/* Roadmap */}
-      <section className="bg-white px-6 py-20 sm:px-10">
+      <section className="bg-white px-6 py-20 sm:px-10 dark:bg-gray-950">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
+          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
             Roadmap
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
             What&apos;s next
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-gray-500">
+          <p className="mx-auto mt-3 max-w-xl text-gray-500 dark:text-gray-400">
             Everything above is live today. Here&apos;s what&apos;s planned
             next — not built yet, but on the list.
           </p>
 
           <ul className="mt-10 grid gap-3 text-left sm:grid-cols-2">
             {roadmap.map((item, i) => (
-              <li
+              <Reveal
                 key={item}
-                className="animate-fade-up flex items-start gap-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4"
-                style={{ animationDelay: `${i * 70}ms` }}
+                as="li"
+                delay={i * 0.07}
+                className="flex items-start gap-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900"
               >
-                <HiOutlineClock className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
-                <span className="text-sm text-gray-600">{item}</span>
-              </li>
+                <HiOutlineClock className="mt-0.5 h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500" />
+                <span className="text-sm text-gray-600 dark:text-gray-300">{item}</span>
+              </Reveal>
             ))}
           </ul>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-16 bg-gray-50 px-6 py-20 sm:px-10">
+      <section id="faq" className="scroll-mt-16 bg-gray-50 px-6 py-20 sm:px-10 dark:bg-gray-950">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
+          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
             FAQ
           </p>
-          <h2 className="mt-2 mb-10 text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h2 className="mt-2 mb-10 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-gray-50">
             Questions, answered
           </h2>
           <FaqAccordion />
@@ -412,14 +429,14 @@ export default async function Home() {
         </Link>
       </section>
 
-      <footer className="border-t border-gray-200 bg-white px-6 py-12 sm:px-10">
+      <footer className="border-t border-gray-200 bg-white px-6 py-12 sm:px-10 dark:border-gray-800 dark:bg-gray-950">
         <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-3">
           <div>
             <Logo
               iconClassName="h-7 w-7"
-              textClassName="text-lg font-bold text-emerald-700"
+              textClassName="text-lg font-bold text-emerald-700 dark:text-emerald-400"
             />
-            <p className="mt-2 max-w-xs text-sm text-gray-500">
+            <p className="mt-2 max-w-xs text-sm text-gray-500 dark:text-gray-400">
               A personal finance dashboard for tracking spending, budgets,
               goals, subscriptions and net worth — built as a full-stack
               portfolio project.
@@ -427,22 +444,22 @@ export default async function Home() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase">
+            <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase dark:text-gray-500">
               Product
             </p>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <a href="#features" className="text-gray-600 hover:text-emerald-700">
+                <a href="#features" className="text-gray-600 hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400">
                   Features
                 </a>
               </li>
               <li>
-                <a href="#how-it-works" className="text-gray-600 hover:text-emerald-700">
+                <a href="#how-it-works" className="text-gray-600 hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400">
                   How it works
                 </a>
               </li>
               <li>
-                <a href="#faq" className="text-gray-600 hover:text-emerald-700">
+                <a href="#faq" className="text-gray-600 hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400">
                   FAQ
                 </a>
               </li>
@@ -450,17 +467,17 @@ export default async function Home() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase">
+            <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase dark:text-gray-500">
               Account
             </p>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <Link href="/login" className="text-gray-600 hover:text-emerald-700">
+                <Link href="/login" className="text-gray-600 hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400">
                   Log in
                 </Link>
               </li>
               <li>
-                <Link href="/signup" className="text-gray-600 hover:text-emerald-700">
+                <Link href="/signup" className="text-gray-600 hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400">
                   Sign up
                 </Link>
               </li>
@@ -468,8 +485,11 @@ export default async function Home() {
           </div>
         </div>
 
-        <div className="mx-auto mt-10 max-w-6xl border-t border-gray-100 pt-6 text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} FinSync. Built as a portfolio project.
+        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-2 border-t border-gray-100 pt-6 text-center text-xs text-gray-400 sm:flex-row sm:justify-between dark:border-gray-800 dark:text-gray-500">
+          <span>© {new Date().getFullYear()} FinSync. Built as a portfolio project.</span>
+          <Link href="/privacy" className="hover:text-emerald-700 dark:hover:text-emerald-400">
+            Privacy Policy
+          </Link>
         </div>
       </footer>
     </div>

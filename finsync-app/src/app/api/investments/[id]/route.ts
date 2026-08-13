@@ -31,8 +31,8 @@ export async function PATCH(
 
   return Response.json({
     ...investment,
-    costBasis: Number(investment.costBasis),
-    currentValue: Number(investment.currentValue),
+    costBasis: investment.costBasis,
+    currentValue: investment.currentValue,
   });
 }
 

@@ -65,10 +65,10 @@ export default async function DashboardPage() {
 
   const monthlyIncome = thisMonth
     .filter((t) => t.type === "INCOME")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
+    .reduce((sum, t) => sum + t.amount, 0);
   const monthlyExpense = thisMonth
     .filter((t) => t.type === "EXPENSE")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
+    .reduce((sum, t) => sum + t.amount, 0);
   const monthlySavings = monthlyIncome - monthlyExpense;
 
   const categoryTotals = new Map<string, number>();
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
     if (t.type !== "EXPENSE") continue;
     categoryTotals.set(
       t.category,
-      (categoryTotals.get(t.category) ?? 0) + Number(t.amount)
+      (categoryTotals.get(t.category) ?? 0) + t.amount
     );
   }
   const pieData = Array.from(categoryTotals, ([category, amount]) => ({
@@ -86,22 +86,22 @@ export default async function DashboardPage() {
 
   const netWorth =
     totalBalance +
-    investments.reduce((sum, i) => sum + Number(i.currentValue), 0);
+    investments.reduce((sum, i) => sum + i.currentValue, 0);
 
   const insights = generateInsights(
     thisMonth.map((t) => ({
       type: t.type,
-      amount: Number(t.amount),
+      amount: t.amount,
       category: t.category,
     })),
     lastMonth.map((t) => ({
       type: t.type,
-      amount: Number(t.amount),
+      amount: t.amount,
       category: t.category,
     })),
     budgets.map((b) => ({
       category: b.category,
-      monthlyLimit: Number(b.monthlyLimit),
+      monthlyLimit: b.monthlyLimit,
       spent: categoryTotals.get(b.category) ?? 0,
     }))
   );
@@ -113,12 +113,12 @@ export default async function DashboardPage() {
   const barData = monthBuckets.map(({ key, label }) => {
     const income = sixMonthTransactions
       .filter((t) => t.type === "INCOME" && format(t.date, "yyyy-MM") === key)
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+      .reduce((sum, t) => sum + t.amount, 0);
     const expense = sixMonthTransactions
       .filter(
         (t) => t.type === "EXPENSE" && format(t.date, "yyyy-MM") === key
       )
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+      .reduce((sum, t) => sum + t.amount, 0);
     return { month: label, income, expense };
   });
 
@@ -160,14 +160,14 @@ export default async function DashboardPage() {
       <InsightsPanel insights={insights} className="stagger-6" />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="animate-fade-up stagger-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <div className="animate-fade-up stagger-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">
             Spending by category (this month)
           </h2>
           <CategoryPieChart data={pieData} currency={currency} rate={rate} />
         </div>
 
-        <div className="animate-fade-up stagger-7 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <div className="animate-fade-up stagger-7 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">
             Income vs expense (last 6 months)
           </h2>
@@ -175,14 +175,14 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="animate-fade-up stagger-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+      <div className="animate-fade-up stagger-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
         <h2 className="mb-4 text-sm font-semibold">Recent transactions</h2>
         {recentTransactions.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-400">
+          <p className="py-6 text-center text-sm text-gray-400 dark:text-gray-500">
             No transactions yet.
           </p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-gray-100 dark:divide-gray-800">
             {recentTransactions.map((t, i) => (
               <li
                 key={t.id}
@@ -191,15 +191,15 @@ export default async function DashboardPage() {
               >
                 <div>
                   <p className="text-sm font-medium">{t.category}</p>
-                  <p className="text-xs text-gray-400">{formatDate(t.date)}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(t.date)}</p>
                 </div>
                 <span
                   className={`text-sm font-medium tabular-nums ${
-                    t.type === "INCOME" ? "text-emerald-600" : "text-gray-900"
+                    t.type === "INCOME" ? "text-emerald-600 dark:text-emerald-400" : "text-gray-900 dark:text-gray-50"
                   }`}
                 >
                   {t.type === "INCOME" ? "+" : "-"}
-                  {formatCurrency(Number(t.amount), currency, rate)}
+                  {formatCurrency(t.amount, currency, rate)}
                 </span>
               </li>
             ))}

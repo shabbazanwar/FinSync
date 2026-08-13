@@ -44,7 +44,7 @@ export function GoalsManager({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title,
-        targetAmount: target,
+        targetAmount: Math.round(target * 100),
         deadline: deadline || undefined,
       }),
     });
@@ -73,7 +73,9 @@ export function GoalsManager({
     const res = await fetch(`/api/goals/${goal.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentAmount: goal.currentAmount + amount }),
+      body: JSON.stringify({
+        currentAmount: goal.currentAmount + Math.round(amount * 100),
+      }),
     });
 
     if (!res.ok) {
@@ -106,12 +108,12 @@ export function GoalsManager({
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">New savings goal</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Title
           </label>
           <input
@@ -119,12 +121,12 @@ export function GoalsManager({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Emergency fund"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Target amount
           </label>
           <input
@@ -134,19 +136,19 @@ export function GoalsManager({
             required
             value={targetAmount}
             onChange={(e) => setTargetAmount(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500">
+          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Deadline (optional)
           </label>
           <input
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
@@ -161,7 +163,7 @@ export function GoalsManager({
 
       <div className="space-y-3">
         {goals.length === 0 && (
-          <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm">
+          <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
             No savings goals yet.
           </p>
         )}
@@ -180,27 +182,27 @@ export function GoalsManager({
                 animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
                 exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md"
+                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium">{g.title}</p>
                     {g.deadline && (
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-400 dark:text-gray-500">
                         Due {formatDate(g.deadline)}
                       </p>
                     )}
                   </div>
                   <button
                     onClick={() => handleDelete(g.id)}
-                    className="text-gray-400 transition-colors hover:text-red-600"
+                    className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                     aria-label="Delete"
                   >
                     <HiOutlineTrash className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                   <motion.div
                     className={`h-full rounded-full ${achieved ? "bg-emerald-500" : "bg-emerald-400"}`}
                     initial={{ width: 0 }}
@@ -208,7 +210,7 @@ export function GoalsManager({
                     transition={{ duration: 0.6, ease: "easeOut" }}
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-gray-500 tabular-nums">
+                <p className="mt-1.5 text-xs text-gray-500 tabular-nums dark:text-gray-400">
                   {formatCurrency(g.currentAmount, currency, rate)} of{" "}
                   {formatCurrency(g.targetAmount, currency, rate)} ({pct}%)
                   {achieved && " — goal reached!"}
@@ -228,11 +230,11 @@ export function GoalsManager({
                           [g.id]: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                     />
                     <button
                       onClick={() => handleContribute(g)}
-                      className="shrink-0 rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-gray-800"
+                      className="shrink-0 rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600"
                     >
                       Add
                     </button>

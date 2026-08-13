@@ -5,9 +5,10 @@ import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { HiOutlineTrash } from "react-icons/hi";
-import { CHART_INK, colorForInvestmentType } from "@/lib/chartColors";
+import { chartInk, colorForInvestmentType } from "@/lib/chartColors";
 import { formatCurrency } from "@/lib/format";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { useTheme } from "@/components/ThemeProvider";
 
 export type Investment = {
   id: string;
@@ -35,6 +36,8 @@ export function InvestmentsManager({
   currency: string;
   rate: number;
 }) {
+  const { theme } = useTheme();
+  const ink = chartInk(theme);
   const [investments, setInvestments] = useState(initialInvestments);
   const [name, setName] = useState("");
   const [type, setType] = useState<Investment["type"]>("STOCK");
@@ -67,7 +70,12 @@ export function InvestmentsManager({
     const res = await fetch("/api/investments", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, type, costBasis: cost, currentValue: value }),
+      body: JSON.stringify({
+        name,
+        type,
+        costBasis: Math.round(cost * 100),
+        currentValue: Math.round(value * 100),
+      }),
     });
     setPending(false);
 
@@ -112,12 +120,12 @@ export function InvestmentsManager({
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <form
           onSubmit={handleSubmit}
-          className="animate-fade-up stagger-4 h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+          className="animate-fade-up stagger-4 h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
         >
           <h2 className="text-sm font-semibold">Add a holding</h2>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Name
             </label>
             <input
@@ -125,18 +133,18 @@ export function InvestmentsManager({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Vanguard S&P 500 ETF"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Type
             </label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value as Investment["type"])}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             >
               {(Object.keys(TYPE_LABEL) as Investment["type"][]).map((t) => (
                 <option key={t} value={t}>
@@ -147,7 +155,7 @@ export function InvestmentsManager({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Cost basis
             </label>
             <input
@@ -157,12 +165,12 @@ export function InvestmentsManager({
               required
               value={costBasis}
               onChange={(e) => setCostBasis(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Current value
             </label>
             <input
@@ -172,7 +180,7 @@ export function InvestmentsManager({
               required
               value={currentValue}
               onChange={(e) => setCurrentValue(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
@@ -187,7 +195,7 @@ export function InvestmentsManager({
 
         <div className="space-y-6">
           {allocation.length > 0 && (
-            <div className="animate-fade-up stagger-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="animate-fade-up stagger-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
               <h2 className="mb-4 text-sm font-semibold">Allocation</h2>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
@@ -198,11 +206,11 @@ export function InvestmentsManager({
                     innerRadius={50}
                     outerRadius={80}
                     paddingAngle={2}
-                    stroke={CHART_INK.surface}
+                    stroke={ink.surface}
                     strokeWidth={2}
                   >
                     {allocation.map((a) => (
-                      <Cell key={a.type} fill={colorForInvestmentType(a.type)} />
+                      <Cell key={a.type} fill={colorForInvestmentType(a.type, theme)} />
                     ))}
                   </Pie>
                   <Tooltip
@@ -213,7 +221,9 @@ export function InvestmentsManager({
                     contentStyle={{
                       fontSize: 12,
                       borderRadius: 8,
-                      borderColor: CHART_INK.gridline,
+                      borderColor: ink.gridline,
+                      backgroundColor: ink.surface,
+                      color: ink.primary,
                     }}
                   />
                 </PieChart>
@@ -223,7 +233,7 @@ export function InvestmentsManager({
 
           <div className="space-y-3">
             {investments.length === 0 && (
-              <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm">
+              <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
                 No holdings yet.
               </p>
             )}
@@ -238,7 +248,7 @@ export function InvestmentsManager({
                     animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
                     exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md"
+                    className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
                   >
                     <div className="flex items-center gap-3">
                       <span
@@ -246,21 +256,21 @@ export function InvestmentsManager({
                         style={{ backgroundColor: colorForInvestmentType(inv.type) }}
                       />
                       <div>
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                           {inv.name}
                         </p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-400 dark:text-gray-500">
                           {TYPE_LABEL[inv.type]}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right tabular-nums">
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                           {formatCurrency(inv.currentValue, currency, rate)}
                         </p>
                         <p
-                          className={`text-xs ${gain >= 0 ? "text-emerald-600" : "text-red-600"}`}
+                          className={`text-xs ${gain >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
                         >
                           {gain >= 0 ? "+" : ""}
                           {formatCurrency(gain, currency, rate)}
@@ -268,7 +278,7 @@ export function InvestmentsManager({
                       </div>
                       <button
                         onClick={() => handleDelete(inv.id)}
-                        className="text-gray-400 transition-colors hover:text-red-600"
+                        className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                         aria-label="Delete"
                       >
                         <HiOutlineTrash className="h-4 w-4" />

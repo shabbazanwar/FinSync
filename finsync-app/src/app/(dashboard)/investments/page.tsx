@@ -21,8 +21,8 @@ export default async function InvestmentsPage() {
           id: i.id,
           name: i.name,
           type: i.type,
-          costBasis: Number(i.costBasis),
-          currentValue: Number(i.currentValue),
+          costBasis: i.costBasis,
+          currentValue: i.currentValue,
         }))}
       />
     </div>

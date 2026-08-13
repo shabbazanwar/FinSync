@@ -34,7 +34,7 @@ export function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="mx-auto max-w-2xl divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
+    <div className="mx-auto max-w-2xl divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
       {FAQS.map((faq, i) => {
         const open = openIndex === i;
         return (
@@ -44,13 +44,13 @@ export function FaqAccordion() {
               className="flex w-full items-center justify-between px-5 py-4 text-left"
               aria-expanded={open}
             >
-              <span className="text-sm font-medium text-gray-900">
+              <span className="text-sm font-medium text-gray-900 dark:text-gray-50">
                 {faq.question}
               </span>
               <motion.span
                 animate={{ rotate: open ? 180 : 0 }}
                 transition={{ duration: 0.2 }}
-                className="ml-4 shrink-0 text-gray-400"
+                className="ml-4 shrink-0 text-gray-400 dark:text-gray-500"
               >
                 <HiOutlineChevronDown className="h-4 w-4" />
               </motion.span>
@@ -64,7 +64,7 @@ export function FaqAccordion() {
                   transition={{ duration: 0.2, ease: "easeOut" }}
                   className="overflow-hidden"
                 >
-                  <p className="px-5 pb-4 text-sm text-gray-500">
+                  <p className="px-5 pb-4 text-sm text-gray-500 dark:text-gray-400">
                     {faq.answer}
                   </p>
                 </motion.div>

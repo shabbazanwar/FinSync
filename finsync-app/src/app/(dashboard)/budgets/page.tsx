@@ -28,7 +28,7 @@ export default async function BudgetsPage() {
   for (const e of expenses) {
     spentByCategory.set(
       e.category,
-      (spentByCategory.get(e.category) ?? 0) + Number(e.amount)
+      (spentByCategory.get(e.category) ?? 0) + e.amount
     );
   }
 
@@ -41,7 +41,7 @@ export default async function BudgetsPage() {
         initialBudgets={budgets.map((b) => ({
           id: b.id,
           category: b.category,
-          monthlyLimit: Number(b.monthlyLimit),
+          monthlyLimit: b.monthlyLimit,
           spent: spentByCategory.get(b.category) ?? 0,
         }))}
       />

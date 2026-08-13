@@ -20,8 +20,8 @@ export default async function GoalsPage() {
         initialGoals={goals.map((g) => ({
           id: g.id,
           title: g.title,
-          targetAmount: Number(g.targetAmount),
-          currentAmount: Number(g.currentAmount),
+          targetAmount: g.targetAmount,
+          currentAmount: g.currentAmount,
           deadline: g.deadline ? g.deadline.toISOString() : null,
         }))}
       />

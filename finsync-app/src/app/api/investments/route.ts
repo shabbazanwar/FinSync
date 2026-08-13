@@ -14,8 +14,8 @@ export async function GET() {
   return Response.json(
     investments.map((i) => ({
       ...i,
-      costBasis: Number(i.costBasis),
-      currentValue: Number(i.currentValue),
+      costBasis: i.costBasis,
+      currentValue: i.currentValue,
     }))
   );
 }
@@ -40,8 +40,8 @@ export async function POST(request: Request) {
   return Response.json(
     {
       ...investment,
-      costBasis: Number(investment.costBasis),
-      currentValue: Number(investment.currentValue),
+      costBasis: investment.costBasis,
+      currentValue: investment.currentValue,
     },
     { status: 201 }
   );

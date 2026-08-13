@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Manual (class-based) dark mode instead of Tailwind's prefers-color-scheme
+   default — the app needs a user-controlled toggle, not just OS-following. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -45,4 +49,29 @@
 }
 .stagger-8 {
   animation-delay: 480ms;
+}
+
+/* Global micro-interactions. No shared Button/Input component exists in
+   this codebase yet — every form hand-writes its own classes — so these
+   live here once rather than being repeated across ~15 files. */
+button:not(:disabled) {
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px var(--color-emerald-100, #d1fae5);
 }
