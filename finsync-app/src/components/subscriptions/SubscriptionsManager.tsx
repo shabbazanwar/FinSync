@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
 import { HiOutlineTrash } from "react-icons/hi";
-import { EXPENSE_CATEGORIES } from "@/lib/categories";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/categories";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { toMonthlyCost } from "@/lib/subscriptions";
 import { Toggle } from "@/components/Toggle";
@@ -12,6 +12,7 @@ import { Toggle } from "@/components/Toggle";
 export type Subscription = {
   id: string;
   name: string;
+  type: "INCOME" | "EXPENSE";
   amount: number;
   billingCycle: "WEEKLY" | "MONTHLY" | "YEARLY";
   nextBillingDate: string;
@@ -36,6 +37,7 @@ export function SubscriptionsManager({
 }) {
   const [subscriptions, setSubscriptions] = useState(initialSubscriptions);
   const [showCancelled, setShowCancelled] = useState(false);
+  const [type, setType] = useState<Subscription["type"]>("EXPENSE");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [billingCycle, setBillingCycle] =
@@ -46,11 +48,20 @@ export function SubscriptionsManager({
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [pending, setPending] = useState(false);
 
+  const categories = type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const visible = subscriptions.filter((s) => showCancelled || s.active);
-  const totalMonthly = useMemo(
+
+  const totalMonthlyCost = useMemo(
     () =>
       subscriptions
-        .filter((s) => s.active)
+        .filter((s) => s.active && s.type === "EXPENSE")
+        .reduce((sum, s) => sum + toMonthlyCost(s.amount, s.billingCycle), 0),
+    [subscriptions]
+  );
+  const totalMonthlyIncome = useMemo(
+    () =>
+      subscriptions
+        .filter((s) => s.active && s.type === "INCOME")
         .reduce((sum, s) => sum + toMonthlyCost(s.amount, s.billingCycle), 0),
     [subscriptions]
   );
@@ -69,6 +80,7 @@ export function SubscriptionsManager({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name,
+        type,
         amount: Math.round(value * 100),
         billingCycle,
         nextBillingDate,
@@ -90,7 +102,7 @@ export function SubscriptionsManager({
     );
     setName("");
     setAmount("");
-    toast.success("Subscription added");
+    toast.success(type === "INCOME" ? "Recurring income added" : "Subscription added");
   }
 
   async function handleCancel(id: string) {
@@ -100,22 +112,22 @@ export function SubscriptionsManager({
       body: JSON.stringify({ active: false }),
     });
     if (!res.ok) {
-      toast.error("Could not cancel subscription");
+      toast.error("Could not cancel");
       return;
     }
     const saved = await res.json();
     setSubscriptions((prev) => prev.map((s) => (s.id === id ? saved : s)));
-    toast.success("Subscription cancelled");
+    toast.success("Cancelled");
   }
 
   async function handleDelete(id: string) {
     const res = await fetch(`/api/subscriptions/${id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error("Could not delete subscription");
+      toast.error("Could not delete");
       return;
     }
     setSubscriptions((prev) => prev.filter((s) => s.id !== id));
-    toast.success("Subscription deleted");
+    toast.success("Deleted");
   }
 
   return (
@@ -126,6 +138,31 @@ export function SubscriptionsManager({
       >
         <h2 className="text-sm font-semibold">Add a subscription</h2>
 
+        <div className="flex gap-2">
+          {(["EXPENSE", "INCOME"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() =>
+                setType((prev) => {
+                  if (prev === t) return prev;
+                  setCategory(t === "INCOME" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
+                  return t;
+                })
+              }
+              className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors duration-150 ${
+                type === t
+                  ? t === "INCOME"
+                    ? "bg-emerald-600 text-white"
+                    : "bg-gray-900 text-white dark:bg-gray-700"
+                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+              }`}
+            >
+              {t === "INCOME" ? "Recurring income" : "Subscription"}
+            </button>
+          ))}
+        </div>
+
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Name
@@ -134,7 +171,7 @@ export function SubscriptionsManager({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Netflix"
+            placeholder={type === "INCOME" ? "e.g. Salary" : "e.g. Netflix"}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
@@ -173,7 +210,7 @@ export function SubscriptionsManager({
 
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-            Next billing date
+            Next {type === "INCOME" ? "payment" : "billing"} date
           </label>
           <input
             type="date"
@@ -193,7 +230,7 @@ export function SubscriptionsManager({
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
-            {EXPENSE_CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -206,24 +243,33 @@ export function SubscriptionsManager({
           disabled={pending}
           className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
-          Add subscription
+          {type === "INCOME" ? "Add recurring income" : "Add subscription"}
         </button>
       </form>
 
       <div className="space-y-4">
-        <div className="animate-fade-up flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Total recurring cost</p>
-            <p className="mt-1 text-2xl font-semibold text-gray-900 tabular-nums dark:text-gray-50">
-              {formatCurrency(totalMonthly, currency, rate)}
+        <div className="animate-fade-up grid gap-4 sm:grid-cols-2">
+          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Total recurring cost</p>
+              <p className="mt-1 text-2xl font-semibold text-gray-900 tabular-nums dark:text-gray-50">
+                {formatCurrency(totalMonthlyCost, currency, rate)}
+                <span className="text-sm font-normal text-gray-400 dark:text-gray-500"> /month</span>
+              </p>
+            </div>
+            <Toggle
+              checked={showCancelled}
+              onChange={setShowCancelled}
+              label="Show cancelled"
+            />
+          </div>
+          <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <p className="text-sm text-gray-500 dark:text-gray-400">Total recurring income</p>
+            <p className="mt-1 text-2xl font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
+              {formatCurrency(totalMonthlyIncome, currency, rate)}
               <span className="text-sm font-normal text-gray-400 dark:text-gray-500"> /month</span>
             </p>
           </div>
-          <Toggle
-            checked={showCancelled}
-            onChange={setShowCancelled}
-            label="Show cancelled"
-          />
         </div>
 
         <div className="space-y-3">
@@ -248,8 +294,13 @@ export function SubscriptionsManager({
                 className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div>
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                    {s.name}{" "}
+                  <p className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-50">
+                    {s.name}
+                    {s.type === "INCOME" && (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                        Recurring
+                      </span>
+                    )}
                     {!s.active && (
                       <span className="text-xs font-normal text-gray-400 dark:text-gray-500">
                         (cancelled)
@@ -257,11 +308,18 @@ export function SubscriptionsManager({
                     )}
                   </p>
                   <p className="text-xs text-gray-400 dark:text-gray-500">
-                    {s.category} · Next billed {formatDate(s.nextBillingDate)}
+                    {s.category} · Next {s.type === "INCOME" ? "paid" : "billed"} {formatDate(s.nextBillingDate)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-gray-900 tabular-nums dark:text-gray-50">
+                  <span
+                    className={`text-sm font-medium tabular-nums whitespace-nowrap ${
+                      s.type === "INCOME"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-gray-900 dark:text-gray-50"
+                    }`}
+                  >
+                    {s.type === "INCOME" ? "+" : "-"}
                     {formatCurrency(s.amount, currency, rate)}
                     <span className="text-xs font-normal text-gray-400 dark:text-gray-500">
                       /{CYCLE_LABEL[s.billingCycle]}

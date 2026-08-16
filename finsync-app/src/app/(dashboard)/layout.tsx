@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { Sidebar } from "@/components/dashboard/Sidebar";
-import { processRecurringTransactions } from "@/lib/recurring";
+import { processRecurringSubscriptions } from "@/lib/subscriptionAutoLog";
 
 export default async function DashboardLayout({
   children,
@@ -12,7 +12,7 @@ export default async function DashboardLayout({
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  await processRecurringTransactions(session.user.id);
+  await processRecurringSubscriptions(session.user.id);
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },

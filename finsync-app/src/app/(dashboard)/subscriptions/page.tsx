@@ -20,6 +20,7 @@ export default async function SubscriptionsPage() {
         initialSubscriptions={subscriptions.map((s) => ({
           id: s.id,
           name: s.name,
+          type: s.type,
           amount: s.amount,
           billingCycle: s.billingCycle,
           nextBillingDate: s.nextBillingDate.toISOString(),

@@ -59,20 +59,11 @@ export const savingsGoalSchema = z.object({
 
 export const subscriptionSchema = z.object({
   name: z.string().trim().min(1),
+  type: z.enum(["INCOME", "EXPENSE"]).default("EXPENSE"),
   amount: z.number().int().positive(),
   billingCycle: z.enum(["WEEKLY", "MONTHLY", "YEARLY"]),
   nextBillingDate: z.coerce.date(),
   category: z.string().trim().min(1),
-  active: z.boolean().optional(),
-});
-
-export const recurringTransactionSchema = z.object({
-  type: z.enum(["INCOME", "EXPENSE"]),
-  amount: z.number().int().positive(),
-  category: z.string().trim().min(1),
-  note: z.string().trim().optional(),
-  frequency: z.enum(["WEEKLY", "MONTHLY", "YEARLY"]),
-  nextRunDate: z.coerce.date(),
   active: z.boolean().optional(),
 });
 

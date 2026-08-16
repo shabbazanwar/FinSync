@@ -8,6 +8,7 @@ type TransactionLite = {
 };
 
 type SubscriptionLite = {
+  type: "INCOME" | "EXPENSE";
   amount: number;
   billingCycle: BillingCycle;
 };
@@ -21,10 +22,10 @@ export type ForecastPoint = {
 /**
  * Historical balance is the true running total of every transaction up to
  * each month-end. The projection then assumes the trailing-3-month average
- * income/expense run-rate continues, plus known active subscription costs —
- * a deliberate simplification (some of that subscription cost may already
- * be reflected in historical averages) rather than reconciling subscriptions
- * against past transactions one by one.
+ * income/expense run-rate continues, plus known active subscriptions
+ * (expenses subtract, income adds) — a deliberate simplification (some of
+ * that amount may already be reflected in historical averages) rather than
+ * reconciling subscriptions against past transactions one by one.
  */
 export function buildForecast(
   allTransactions: TransactionLite[],
@@ -49,11 +50,11 @@ export function buildForecast(
     trailing.filter((t) => t.type === "INCOME").reduce((s, t) => s + t.amount, 0) / 3;
   const avgExpense =
     trailing.filter((t) => t.type === "EXPENSE").reduce((s, t) => s + t.amount, 0) / 3;
-  const monthlySubscriptionCost = activeSubscriptions.reduce(
-    (sum, s) => sum + toMonthlyCost(s.amount, s.billingCycle),
-    0
-  );
-  const monthlyNet = avgIncome - avgExpense - monthlySubscriptionCost;
+  const monthlyRecurringNet = activeSubscriptions.reduce((sum, s) => {
+    const monthly = toMonthlyCost(s.amount, s.billingCycle);
+    return sum + (s.type === "INCOME" ? monthly : -monthly);
+  }, 0);
+  const monthlyNet = avgIncome - avgExpense + monthlyRecurringNet;
 
   let runningBalance = points[points.length - 1]?.balance ?? 0;
   for (let i = 1; i <= monthsAhead; i++) {

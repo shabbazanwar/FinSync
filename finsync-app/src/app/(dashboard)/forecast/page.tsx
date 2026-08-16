@@ -22,6 +22,7 @@ export default async function ForecastPage() {
       date: t.date,
     })),
     subscriptions.map((s) => ({
+      type: s.type,
       amount: s.amount,
       billingCycle: s.billingCycle,
     })),

@@ -8,7 +8,6 @@ import { motion } from "motion/react";
 import {
   HiOutlineHome,
   HiOutlineSwitchHorizontal,
-  HiOutlineRefresh,
   HiOutlineChartPie,
   HiOutlineFlag,
   HiOutlineChartBar,
@@ -26,7 +25,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: HiOutlineHome },
   { href: "/transactions", label: "Transactions", icon: HiOutlineSwitchHorizontal },
-  { href: "/recurring", label: "Recurring", icon: HiOutlineRefresh },
   { href: "/budgets", label: "Budgets", icon: HiOutlineChartPie },
   { href: "/goals", label: "Goals", icon: HiOutlineFlag },
   { href: "/analytics", label: "Analytics", icon: HiOutlineChartBar },

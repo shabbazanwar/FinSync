@@ -63,15 +63,14 @@ model User {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  accounts             Account[]
-  sessions             Session[]
-  transactions         Transaction[]
-  budgets              Budget[]
-  savingsGoals         SavingsGoal[]
-  notifications        Notification[]
-  subscriptions        Subscription[]
-  investments          Investment[]
-  recurringTransactions RecurringTransaction[]
+  accounts      Account[]
+  sessions      Session[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  savingsGoals  SavingsGoal[]
+  notifications Notification[]
+  subscriptions Subscription[]
+  investments   Investment[]
 }
 
 enum TransactionType {
@@ -151,35 +150,24 @@ enum BillingCycle {
   YEARLY
 }
 
+// Doubles as the "recurring transaction" feature: on top of tracking a
+// recurring cost/income for reference, active subscriptions past their
+// nextBillingDate are auto-logged as real Transactions (see
+// processRecurringSubscriptions in lib/subscriptions.ts). `type` defaults to
+// EXPENSE since "subscription" reads as a cost by default; INCOME entries
+// (e.g. salary) get a distinct badge in the UI.
 model Subscription {
-  id              String       @id @default(cuid())
+  id              String          @id @default(cuid())
   userId          String
   name            String
+  type            TransactionType @default(EXPENSE)
   amount          Int // minor units (kobo)
   billingCycle    BillingCycle
   nextBillingDate DateTime
   category        String
-  active          Boolean      @default(true)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, active])
-}
-
-model RecurringTransaction {
-  id          String          @id @default(cuid())
-  userId      String
-  type        TransactionType
-  amount      Int // minor units (kobo)
-  category    String
-  note        String?
-  frequency   BillingCycle
-  nextRunDate DateTime
-  active      Boolean         @default(true)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  active          Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
