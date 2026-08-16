@@ -32,7 +32,7 @@ export function StatCard({
       className={`animate-fade-up rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 ${className}`}
     >
       <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-      <p className={`mt-2 text-2xl font-semibold tabular-nums ${toneClass}`}>
+      <p className={`mt-2 text-2xl font-semibold tabular-nums whitespace-nowrap ${toneClass}`}>
         {formatCurrency(animatedValue, currency, rate)}
       </p>
     </div>
