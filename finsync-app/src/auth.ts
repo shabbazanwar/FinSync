@@ -4,6 +4,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { signInSchema } from "@/lib/validations";
+import { rateLimit } from "@/lib/rateLimit";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -24,6 +25,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (!parsed.success) return null;
 
         const { identifier, password } = parsed.data;
+
+        // Keyed by identifier rather than IP — the goal is to stop
+        // credential-stuffing against one account, which an IP-based limit
+        // wouldn't catch from a distributed source. Failing closed (return
+        // null) rather than surfacing a distinct error keeps the response
+        // identical to "wrong password", per Auth.js's own guidance against
+        // hinting at why a login attempt failed.
+        if (!rateLimit(`login:${identifier.toLowerCase()}`, 10, 15 * 60 * 1000)) {
+          return null;
+        }
+
         const user = await prisma.user.findFirst({
           where: { OR: [{ email: identifier }, { username: identifier }] },
         });

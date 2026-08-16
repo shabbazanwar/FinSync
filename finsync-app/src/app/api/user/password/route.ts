@@ -2,10 +2,18 @@ import bcrypt from "bcryptjs";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { changePasswordSchema } from "@/lib/validations";
+import { rateLimit } from "@/lib/rateLimit";
 
 export async function PATCH(request: Request) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+
+  if (!rateLimit(`password-change:${session.user.id}`, 10, 15 * 60 * 1000)) {
+    return Response.json(
+      { error: "Too many attempts. Try again later." },
+      { status: 429 }
+    );
+  }
 
   const body = await request.json();
   const parsed = changePasswordSchema.safeParse(body);
