@@ -1,3 +1,5 @@
+import { PillTabs } from "@/components/motion/pill-tabs";
+import { Ring } from "@/components/motion/Ring";
 import { format, startOfMonth, subMonths } from "date-fns";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -88,36 +90,46 @@ export default async function AnalyticsPage() {
         />
       </div>
 
-      <div className="animate-fade-up stagger-4 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
-        <h2 className="mb-4 text-sm font-semibold">Monthly net (income minus expenses)</h2>
-        <TrendLineChart
-          data={monthlySeries.map(({ month, net }) => ({ month, net }))}
-          currency={currency}
-          rate={rate}
-        />
+      <div className="animate-fade-up stagger-4 flex items-center gap-4 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <Ring pct={savingsRate} label="Savings rate" />
+        <p className="text-sm text-gray-500 dark:text-gray-400">Share of your income you kept over the last 12 months.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="animate-fade-up stagger-5 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 text-sm font-semibold">
-            Spending by category (12 months)
-          </h2>
-          <CategoryPieChart data={pieData} currency={currency} rate={rate} />
-        </div>
-
-        <div className="animate-fade-up stagger-6 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 text-sm font-semibold">Income vs expense</h2>
-          <IncomeExpenseBarChart
-            data={monthlySeries.map(({ month, income, expense }) => ({
-              month,
-              income,
-              expense,
-            }))}
-            currency={currency}
-            rate={rate}
-          />
-        </div>
-      </div>
+      <PillTabs
+        label="Charts"
+        tabs={[
+          {
+            id: "net",
+            label: "Monthly net",
+            panel: (
+              <div className="ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <h2 className="mb-4 text-sm font-semibold">Monthly net (income minus expenses)</h2>
+                <TrendLineChart data={monthlySeries.map(({ month, net }) => ({ month, net }))} currency={currency} rate={rate} />
+              </div>
+            ),
+          },
+          {
+            id: "categories",
+            label: "Categories",
+            panel: (
+              <div className="ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <h2 className="mb-4 text-sm font-semibold">Spending by category (12 months)</h2>
+                <CategoryPieChart data={pieData} currency={currency} rate={rate} />
+              </div>
+            ),
+          },
+          {
+            id: "compare",
+            label: "Income vs expense",
+            panel: (
+              <div className="ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <h2 className="mb-4 text-sm font-semibold">Income vs expense</h2>
+                <IncomeExpenseBarChart data={monthlySeries.map(({ month, income, expense }) => ({ month, income, expense }))} currency={currency} rate={rate} />
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

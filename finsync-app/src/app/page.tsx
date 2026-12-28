@@ -1,3 +1,5 @@
+import { GlideGroup } from "@/components/motion/glide-group";
+import { ScrollNavButtons } from "@/components/motion/ScrollNavButtons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -128,6 +130,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-1 flex-col">
+      <ScrollNavButtons />
       {/* Hero band */}
       <section className="relative overflow-hidden bg-linear-to-br from-emerald-600 via-emerald-600 to-teal-700 pb-32">
         <div className="ui-blob -top-20 right-10 h-96 w-96 bg-teal-300/30" />
@@ -230,10 +233,11 @@ export default async function Home() {
           One dashboard for your entire financial life
         </h2>
 
-        <div className="mt-10 grid w-full max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <GlideGroup label="Features" className="mt-10 grid w-full max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, description }, i) => (
             <div
               key={title}
+              data-glide
               className="animate-fade-up ui-card rounded-2xl border border-gray-200 bg-white p-5 text-left shadow-sm ui-lift dark:border-gray-800 dark:bg-gray-900"
               style={{ animationDelay: `${i * 80}ms` }}
             >
@@ -244,7 +248,7 @@ export default async function Home() {
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{description}</p>
             </div>
           ))}
-        </div>
+        </GlideGroup>
       </main>
 
       {/* By the numbers */}

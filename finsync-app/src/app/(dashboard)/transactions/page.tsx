@@ -13,7 +13,10 @@ export default async function TransactionsPage() {
 
   return (
     <div>
-      <h1 className="animate-fade-up mb-6 text-2xl font-semibold">Transactions</h1>
+      <h1 className="animate-fade-up mb-1 text-2xl font-semibold">Transactions</h1>
+      <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+        Money that has already moved. For anything that repeats, set it up once under Recurring.
+      </p>
       <TransactionsManager
         currency={currency}
         rate={rate}
@@ -24,6 +27,7 @@ export default async function TransactionsPage() {
           category: t.category,
           note: t.note,
           date: t.date.toISOString(),
+          subscriptionId: t.subscriptionId,
         }))}
       />
     </div>

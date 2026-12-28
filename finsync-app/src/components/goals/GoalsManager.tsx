@@ -1,5 +1,8 @@
 "use client";
 
+import { GoalCelebration } from "@/components/motion/GoalCelebration";
+import { Ring } from "@/components/motion/Ring";
+import { Button, HoldButton, useFlash } from "@/components/motion/button";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
@@ -24,10 +27,12 @@ export function GoalsManager({
   rate: number;
 }) {
   const [goals, setGoals] = useState(initialGoals);
+  const [celebrating, setCelebrating] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [deadline, setDeadline] = useState("");
   const [pending, setPending] = useState(false);
+  const [done, flash] = useFlash();
   const [contribution, setContribution] = useState<Record<string, string>>({});
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -73,6 +78,7 @@ export function GoalsManager({
     }
 
     const saved = await res.json();
+    flash();
     setGoals((prev) =>
       editingId ? prev.map((g) => (g.id === editingId ? saved : g)) : [saved, ...prev]
     );
@@ -111,7 +117,7 @@ export function GoalsManager({
     setContribution((prev) => ({ ...prev, [goal.id]: "" }));
 
     if (direction === 1 && saved.currentAmount >= saved.targetAmount) {
-      toast.success(`🎉 Goal "${saved.title}" achieved!`);
+      setCelebrating(saved.title);
     } else {
       toast.success(direction === 1 ? "Contribution added" : "Money withdrawn");
     }
@@ -130,6 +136,7 @@ export function GoalsManager({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <GoalCelebration title={celebrating} onClose={() => setCelebrating(null)} />
       <form
         onSubmit={handleSubmit}
         className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
@@ -176,13 +183,14 @@ export function GoalsManager({
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={pending}
+          busy={pending}
+          saved={done}
           className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
-          {editingId ? "Save changes" : "Create goal"}
-        </button>
+          {editingId ? "Save changes" : <><span aria-hidden className="ui-plus">+</span> {"Create goal"}</>}
+        </Button>
         {editingId && (
           <button type="button" onClick={resetForm} className="w-full py-1 text-sm font-medium text-gray-500 dark:text-gray-400">
             Cancel editing
@@ -231,23 +239,16 @@ export function GoalsManager({
                   >
                     <HiOutlinePencil className="h-4 w-4" />
                   </button>
-                  <button
-                    onClick={() => handleDelete(g.id)}
-                    className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
-                    aria-label="Delete"
+                  <HoldButton compact label="Delete (press and hold)" onConfirm={() => handleDelete(g.id)}
+                    className="px-2 text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                   >
                     <HiOutlineTrash className="h-4 w-4" />
-                  </button>
+                  </HoldButton>
                   </div>
                 </div>
 
-                <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                  <motion.div
-                    className={`ui-bar h-full rounded-full ${achieved ? "bg-emerald-500" : "bg-emerald-400"}`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${pct}%` }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  />
+                <div className="my-3 flex justify-center">
+                  <Ring pct={pct} label={g.title} size="h-28 w-28" />
                 </div>
                 <p className="mt-1.5 text-xs text-gray-500 tabular-nums dark:text-gray-400">
                   {formatCurrency(g.currentAmount, currency, rate)} of{" "}
@@ -280,9 +281,9 @@ export function GoalsManager({
                     <button
                       onClick={() => handleContribute(g, -1)}
                       disabled={g.currentAmount === 0}
-                      className="shrink-0 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-600 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
+                      className="ui-btn shrink-0 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-600 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
                     >
-                      Withdraw
+                      <span aria-hidden className="ui-drop">↓</span> Withdraw
                     </button>
                   </div>
                 )}

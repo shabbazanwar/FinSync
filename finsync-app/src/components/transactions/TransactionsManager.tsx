@@ -1,5 +1,8 @@
 "use client";
 
+import { PillBar } from "@/components/motion/pill-tabs";
+import { Button, HoldButton, useFlash } from "@/components/motion/button";
+import { Select } from "@/components/motion/select";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
@@ -14,6 +17,7 @@ export type Transaction = {
   category: string;
   note: string | null;
   date: string;
+  subscriptionId?: string | null;
 };
 
 type FormState = {
@@ -45,6 +49,7 @@ export function TransactionsManager({
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [done, flash] = useFlash();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"ALL" | "INCOME" | "EXPENSE">("ALL");
 
@@ -111,6 +116,7 @@ export function TransactionsManager({
     }
 
     const saved: Transaction = await res.json();
+    flash();
     setTransactions((prev) =>
       editingId
         ? prev.map((t) => (t.id === editingId ? saved : t))
@@ -140,33 +146,16 @@ export function TransactionsManager({
           {editingId ? "Edit transaction" : "Add transaction"}
         </h2>
 
-        <div className="flex gap-2">
-          {(["EXPENSE", "INCOME"] as const).map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() =>
-                setForm((f) => ({
-                  ...f,
-                  type,
-                  category:
-                    type === "INCOME"
-                      ? INCOME_CATEGORIES[0]
-                      : EXPENSE_CATEGORIES[0],
-                }))
-              }
-              className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors duration-150 ${
-                form.type === type
-                  ? type === "INCOME"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-gray-900 text-white dark:bg-gray-700"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-              }`}
-            >
-              {type === "INCOME" ? "Income" : "Expense"}
-            </button>
-          ))}
-        </div>
+        <PillBar
+          label="Type of entry"
+          active={form.type}
+          items={[{ id: "EXPENSE", label: "Expense" }, { id: "INCOME", label: "Income" }]}
+          onSelect={(id) => {
+            const type = id as FormState["type"];
+            if (type === form.type) return;
+            setForm((f) => ({ ...f, type, category: type === "INCOME" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0] }));
+          }}
+        />
 
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -187,7 +176,7 @@ export function TransactionsManager({
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
-          <select
+          <Select
             value={form.category}
             onChange={(e) =>
               setForm((f) => ({ ...f, category: e.target.value }))
@@ -199,7 +188,7 @@ export function TransactionsManager({
                 {c}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>
@@ -227,13 +216,14 @@ export function TransactionsManager({
         </div>
 
         <div className="flex gap-2 pt-1">
-          <button
+          <Button
             type="submit"
-            disabled={pending}
+            busy={pending}
+          saved={done}
             className="flex-1 ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
           >
-            {editingId ? "Save changes" : "Add"}
-          </button>
+            {editingId ? "Save changes" : <><span aria-hidden className="ui-plus">+</span> {"Add"}</>}
+          </Button>
           {editingId && (
             <button
               type="button"
@@ -256,16 +246,14 @@ export function TransactionsManager({
             aria-label="Search transactions"
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as typeof filter)}
-            aria-label="Filter by type"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-          >
-            <option value="ALL">All</option>
-            <option value="INCOME">Income</option>
-            <option value="EXPENSE">Expenses</option>
-          </select>
+          <div className="shrink-0">
+          <PillBar
+            label="Filter by type"
+            active={filter}
+            items={[{ id: "ALL", label: "All" }, { id: "INCOME", label: "Income" }, { id: "EXPENSE", label: "Expenses" }]}
+            onSelect={(id) => setFilter(id as typeof filter)}
+          />
+          </div>
         </div>
         <div className="animate-fade-up overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <table className="w-full min-w-[560px] text-sm">
@@ -300,7 +288,12 @@ export function TransactionsManager({
                   <td className="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-gray-300">
                     {formatDate(t.date)}
                   </td>
-                  <td className="px-4 py-3">{t.category}</td>
+                  <td className="px-4 py-3">{t.category}
+                    {t.subscriptionId && (
+                      <a href="/subscriptions" className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                        Auto
+                      </a>
+                    )}</td>
                   <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{t.note || "—"}</td>
                   <td
                     className={`px-4 py-3 text-right font-medium whitespace-nowrap tabular-nums ${
@@ -319,13 +312,11 @@ export function TransactionsManager({
                       >
                         <HiOutlinePencil className="h-4 w-4" />
                       </button>
-                      <button
-                        onClick={() => handleDelete(t.id)}
-                        className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
-                        aria-label="Delete"
+                      <HoldButton compact label="Delete (press and hold)" onConfirm={() => handleDelete(t.id)}
+                        className="px-2 text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                       >
                         <HiOutlineTrash className="h-4 w-4" />
-                      </button>
+                      </HoldButton>
                     </div>
                   </td>
                 </motion.tr>

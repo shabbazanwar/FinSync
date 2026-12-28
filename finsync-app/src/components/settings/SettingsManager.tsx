@@ -1,5 +1,8 @@
 "use client";
 
+import { CopyButton } from "@/components/motion/CopyButton";
+import { Button, useFlash } from "@/components/motion/button";
+import { Select } from "@/components/motion/select";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -27,10 +30,12 @@ export function SettingsManager({
   const [currency, setCurrency] = useState(initialCurrency);
   const [convertCurrency, setConvertCurrency] = useState(initialConvertCurrency);
   const [pending, setPending] = useState(false);
+  const [done, flash] = useFlash();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordPending, setPasswordPending] = useState(false);
+  const [passwordDone, flashPassword] = useFlash();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,6 +54,7 @@ export function SettingsManager({
       return;
     }
 
+    flash();
     toast.success("Settings saved");
     router.refresh();
   }
@@ -70,6 +76,7 @@ export function SettingsManager({
       return;
     }
 
+    flashPassword();
     toast.success("Password changed");
     setCurrentPassword("");
     setNewPassword("");
@@ -98,6 +105,7 @@ export function SettingsManager({
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Username
           </label>
+          <CopyButton value={username} label="Copy username" />
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -124,7 +132,7 @@ export function SettingsManager({
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Currency
           </label>
-          <select
+          <Select
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -134,7 +142,7 @@ export function SettingsManager({
                 {c.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
@@ -150,13 +158,14 @@ export function SettingsManager({
           </p>
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={pending}
+          busy={pending}
+          saved={done}
           className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
           {pending ? "Saving…" : "Save changes"}
-        </button>
+        </Button>
       </form>
 
       <form
@@ -193,13 +202,14 @@ export function SettingsManager({
           </p>
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={passwordPending}
+          busy={passwordPending}
+          saved={passwordDone}
           className="w-full rounded-lg bg-gray-900 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-gray-800 disabled:opacity-60 dark:bg-gray-700 dark:hover:bg-gray-600"
         >
           {passwordPending ? "Changing…" : "Change password"}
-        </button>
+        </Button>
       </form>
 
       <div className="animate-fade-up space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">

@@ -24,7 +24,7 @@ export default async function DashboardLayout({
     <div className="flex">
       <Sidebar userName={session.user.name} username={user?.username} />
       <NotificationBell />
-      <main className="ui-page min-h-screen min-w-0 flex-1 overflow-y-auto p-4 pt-20 sm:p-8 lg:pt-8">
+      <main className="ui-page min-h-screen min-w-0 flex-1 overflow-y-auto p-4 pt-20 pb-24 sm:p-8 sm:pt-20 sm:pb-24 lg:pt-8 lg:pb-8">
         {children}
       </main>
     </div>

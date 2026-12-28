@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { GlideGroup } from "@/components/motion/glide-group";
 import { endOfMonth, format, startOfMonth, subMonths } from "date-fns";
 import {
   HiOutlineCash,
@@ -166,6 +168,19 @@ export default async function DashboardPage() {
           className="stagger-5"
         />
       </div>
+
+      <GlideGroup label="Shortcuts" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ["/transactions", "Add a transaction"],
+          ["/budgets", "Set a budget"],
+          ["/goals", "Save towards a goal"],
+          ["/subscriptions", "Schedule a bill"],
+        ].map(([href, title]) => (
+          <Link key={href} href={href} data-glide className="ui-tile ui-arrow-host p-4 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+            {title} <span aria-hidden className="ui-arrow">→</span>
+          </Link>
+        ))}
+      </GlideGroup>
 
       <InsightsPanel insights={insights} className="stagger-6" />
 

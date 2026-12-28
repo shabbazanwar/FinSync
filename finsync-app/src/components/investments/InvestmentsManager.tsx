@@ -1,5 +1,7 @@
 "use client";
 
+import { Button, HoldButton, useFlash } from "@/components/motion/button";
+import { Select } from "@/components/motion/select";
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
@@ -47,6 +49,7 @@ export function InvestmentsManager({
   const [costBasis, setCostBasis] = useState("");
   const [currentValue, setCurrentValue] = useState("");
   const [pending, setPending] = useState(false);
+  const [done, flash] = useFlash();
   const [symbol, setSymbol] = useState("");
   const [quantity, setQuantity] = useState("");
 
@@ -121,6 +124,7 @@ export function InvestmentsManager({
     }
 
     const saved = await res.json();
+    flash();
     setInvestments((prev) =>
       editingId ? prev.map((i) => (i.id === editingId ? saved : i)) : [saved, ...prev]
     );
@@ -178,7 +182,7 @@ export function InvestmentsManager({
             <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Type
             </label>
-            <select
+            <Select
               value={type}
               onChange={(e) => setType(e.target.value as Investment["type"])}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -188,7 +192,7 @@ export function InvestmentsManager({
                   {TYPE_LABEL[t]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
@@ -255,13 +259,14 @@ export function InvestmentsManager({
             </div>
           )}
 
-          <button
+          <Button
             type="submit"
-            disabled={pending}
+            busy={pending}
+          saved={done}
             className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
           >
-            {editingId ? "Save changes" : "Add holding"}
-          </button>
+            {editingId ? "Save changes" : <><span aria-hidden className="ui-plus">+</span> {"Add holding"}</>}
+          </Button>
           {editingId && (
             <button type="button" onClick={resetForm} className="w-full py-1 text-sm font-medium text-gray-500 dark:text-gray-400">
               Cancel editing
@@ -363,13 +368,11 @@ export function InvestmentsManager({
                   >
                     <HiOutlinePencil className="h-4 w-4" />
                   </button>
-                      <button
-                        onClick={() => handleDelete(inv.id)}
-                        className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
-                        aria-label="Delete"
+                      <HoldButton compact label="Delete (press and hold)" onConfirm={() => handleDelete(inv.id)}
+                        className="px-2 text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                       >
                         <HiOutlineTrash className="h-4 w-4" />
-                      </button>
+                      </HoldButton>
                     </div>
                   </motion.div>
                 );

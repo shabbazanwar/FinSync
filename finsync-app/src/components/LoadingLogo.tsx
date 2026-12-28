@@ -22,8 +22,11 @@ export function LoadingLogo({
   if (!fullScreen) return mark;
 
   return (
-    <div className="flex min-h-[50vh] w-full items-center justify-center">
-      {mark}
+    <div role="status" aria-label="Loading page" className="flex min-h-[50vh] w-full items-center justify-center">
+      <div className="relative flex h-28 w-28 items-center justify-center">
+        <span aria-hidden="true" className="absolute inset-0 rounded-full border-2 border-emerald-600/15 border-t-emerald-600 motion-safe:animate-spin" />
+        {mark}
+      </div>
     </div>
   );
 }

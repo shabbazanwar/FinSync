@@ -1,5 +1,7 @@
 "use client";
 
+import { Button, HoldButton, useFlash } from "@/components/motion/button";
+import { Select } from "@/components/motion/select";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
@@ -29,6 +31,7 @@ export function BudgetsManager({
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [monthlyLimit, setMonthlyLimit] = useState("");
   const [pending, setPending] = useState(false);
+  const [done, flash] = useFlash();
   const [editing, setEditing] = useState<{ id: string; value: string } | null>(null);
 
   async function handleSaveLimit(e: React.FormEvent) {
@@ -86,6 +89,7 @@ export function BudgetsManager({
     }
 
     const saved = await res.json();
+    flash();
     setBudgets((prev) => [...prev, { ...saved, spent: 0 }]);
     setMonthlyLimit("");
     toast.success("Budget added");
@@ -113,7 +117,7 @@ export function BudgetsManager({
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
-          <select
+          <Select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -123,7 +127,7 @@ export function BudgetsManager({
                 {c}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>
@@ -141,15 +145,17 @@ export function BudgetsManager({
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={pending || availableCategories.length === 0}
+          busy={pending}
+          saved={done}
+          disabled={availableCategories.length === 0}
           className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
           {availableCategories.length === 0
             ? "All categories budgeted"
-            : "Add budget"}
-        </button>
+            : <><span aria-hidden className="ui-plus">+</span> Add budget</>}
+        </Button>
       </form>
 
       <div className="space-y-3">
@@ -188,13 +194,11 @@ export function BudgetsManager({
                   >
                     <HiOutlinePencil className="h-4 w-4" />
                   </button>
-                    <button
-                      onClick={() => handleDelete(b.id)}
-                      className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
-                      aria-label="Delete"
+                    <HoldButton compact label="Delete (press and hold)" onConfirm={() => handleDelete(b.id)}
+                      className="px-2 text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                     >
                       <HiOutlineTrash className="h-4 w-4" />
-                    </button>
+                    </HoldButton>
                   </div>
                 </div>
                 {editing?.id === b.id && (
@@ -209,17 +213,13 @@ export function BudgetsManager({
                       onChange={(e) => setEditing({ id: b.id, value: e.target.value })}
                       className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                     />
-                    <button type="submit" className="shrink-0 rounded-lg bg-emerald-600 px-3 text-sm font-medium text-white">Save</button>
+                    <Button type="submit" className="shrink-0 rounded-lg bg-emerald-600 px-3 text-sm font-medium text-white">Save</Button>
                     <button type="button" onClick={() => setEditing(null)} className="shrink-0 px-2 text-sm text-gray-500">Cancel</button>
                   </form>
                 )}
-                <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                  <motion.div
-                    className={`ui-bar h-full rounded-full ${over ? "bg-red-500" : "bg-emerald-500"}`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${pct}%` }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  />
+                <div className="ui-meter">
+                  <span className={over ? "!bg-red-500" : undefined} style={{ width: `${pct}%` }} />
+                  <i aria-hidden title="90% warning" style={{ left: "90%" }} />
                 </div>
                 {over && (
                   <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">

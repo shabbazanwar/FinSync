@@ -13,7 +13,10 @@ export default async function SubscriptionsPage() {
 
   return (
     <div>
-      <h1 className="animate-fade-up mb-6 text-2xl font-semibold">Subscriptions</h1>
+      <h1 className="animate-fade-up mb-1 text-2xl font-semibold">Recurring</h1>
+      <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+        Your schedule of repeating bills and income. On each due date it adds the entry to Transactions for you.
+      </p>
       <SubscriptionsManager
         currency={currency}
         rate={rate}

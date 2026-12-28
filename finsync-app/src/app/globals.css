@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* Manual (class-based) dark mode instead of Tailwind's prefers-color-scheme
    default — the app needs a user-controlled toggle, not just OS-following. */
@@ -55,6 +56,7 @@
 /* Global micro-interactions. No shared Button/Input component exists in
    this codebase yet — every form hand-writes its own classes — so these
    live here once rather than being repeated across ~15 files. */
+@layer base {
 button:not(:disabled) {
   transition:
     transform 120ms ease-out,
@@ -62,6 +64,7 @@ button:not(:disabled) {
 }
 button:not(:disabled):active {
   transform: scale(0.97);
+}
 }
 
 input:not([type="checkbox"]):not([type="radio"]),

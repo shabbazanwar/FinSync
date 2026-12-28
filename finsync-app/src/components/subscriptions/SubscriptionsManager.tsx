@@ -1,5 +1,8 @@
 "use client";
 
+import { PillBar } from "@/components/motion/pill-tabs";
+import { Button, HoldButton, useFlash } from "@/components/motion/button";
+import { Select } from "@/components/motion/select";
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
@@ -47,6 +50,7 @@ export function SubscriptionsManager({
   );
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [pending, setPending] = useState(false);
+  const [done, flash] = useFlash();
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const categories = type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -113,6 +117,7 @@ export function SubscriptionsManager({
     }
 
     const saved = await res.json();
+    flash();
     setSubscriptions((prev) =>
       [...prev.filter((s) => s.id !== saved.id), saved].sort((a, b) =>
         a.nextBillingDate.localeCompare(b.nextBillingDate)
@@ -158,33 +163,19 @@ export function SubscriptionsManager({
         className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">
-          {editingId ? "Edit subscription" : "Add a subscription"}
+          {editingId ? "Edit schedule" : "Add a repeating item"}
         </h2>
 
-        <div className="flex gap-2">
-          {(["EXPENSE", "INCOME"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() =>
-                setType((prev) => {
-                  if (prev === t) return prev;
-                  setCategory(t === "INCOME" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
-                  return t;
-                })
-              }
-              className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors duration-150 ${
-                type === t
-                  ? t === "INCOME"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-gray-900 text-white dark:bg-gray-700"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-              }`}
-            >
-              {t === "INCOME" ? "Recurring income" : "Subscription"}
-            </button>
-          ))}
-        </div>
+        <PillBar
+          label="Bill or income"
+          active={type}
+          items={[{ id: "EXPENSE", label: "Bill" }, { id: "INCOME", label: "Income" }]}
+          onSelect={(id) => {
+            if (id === type) return;
+            setType(id as Subscription["type"]);
+            setCategory(id === "INCOME" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
+          }}
+        />
 
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -218,7 +209,7 @@ export function SubscriptionsManager({
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Billing cycle
           </label>
-          <select
+          <Select
             value={billingCycle}
             onChange={(e) =>
               setBillingCycle(e.target.value as Subscription["billingCycle"])
@@ -228,7 +219,7 @@ export function SubscriptionsManager({
             <option value="WEEKLY">Weekly</option>
             <option value="MONTHLY">Monthly</option>
             <option value="YEARLY">Yearly</option>
-          </select>
+          </Select>
         </div>
 
         <div>
@@ -248,7 +239,7 @@ export function SubscriptionsManager({
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
-          <select
+          <Select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -258,16 +249,17 @@ export function SubscriptionsManager({
                 {c}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={pending}
+          busy={pending}
+          saved={done}
           className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
-          {editingId ? "Save changes" : type === "INCOME" ? "Add recurring income" : "Add subscription"}
-        </button>
+          {editingId ? "Save changes" : type === "INCOME" ? "Add repeating income" : "Add repeating bill"}
+        </Button>
         {editingId && (
           <button
             type="button"
@@ -307,7 +299,7 @@ export function SubscriptionsManager({
         <div className="space-y-3">
           {visible.length === 0 && (
             <p className="ui-card rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
-              No subscriptions yet.
+              Nothing repeating yet.
             </p>
           )}
           <AnimatePresence initial={false}>
@@ -365,20 +357,17 @@ export function SubscriptionsManager({
                     <HiOutlinePencil className="h-4 w-4" />
                   </button>
                   {s.active ? (
-                    <button
-                      onClick={() => handleCancel(s.id)}
-                      className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                    <HoldButton compact onConfirm={() => handleCancel(s.id)}
+                      className="px-2 rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                     >
                       Cancel
-                    </button>
+                    </HoldButton>
                   ) : (
-                    <button
-                      onClick={() => handleDelete(s.id)}
-                      className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
-                      aria-label="Delete"
+                    <HoldButton compact label="Delete (press and hold)" onConfirm={() => handleDelete(s.id)}
+                      className="px-2 text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                     >
                       <HiOutlineTrash className="h-4 w-4" />
-                    </button>
+                    </HoldButton>
                   )}
                 </div>
               </motion.div>

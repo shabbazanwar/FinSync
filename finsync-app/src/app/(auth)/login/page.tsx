@@ -1,5 +1,8 @@
 "use client";
 
+import { startTakeover } from "@/components/motion/sign-in-takeover";
+
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -37,6 +40,9 @@ export default function LoginPage() {
 
     setStage("welcome");
     await pause(600);
+    const button = document.querySelector<HTMLElement>(".ui-login");
+    const side = document.querySelector<HTMLElement>("[data-form-side]");
+    if (button && side) await startTakeover(side, button, "");
     router.push("/dashboard");
     router.refresh();
   }

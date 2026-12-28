@@ -41,7 +41,7 @@ export function NotificationBell() {
   }
 
   return (
-    <div className="fixed top-2.5 right-16 z-30 lg:top-4 lg:right-6">
+    <div className="fixed top-2.5 right-4 z-30 lg:top-4 lg:right-6">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

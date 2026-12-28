@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -16,9 +15,8 @@ import {
   HiOutlinePresentationChartLine,
   HiOutlineCog,
   HiOutlineLogout,
-  HiOutlineMenu,
-  HiOutlineX,
 } from "react-icons/hi";
+import { MobileNav } from "@/components/dashboard/MobileNav";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -28,7 +26,7 @@ const links = [
   { href: "/budgets", label: "Budgets", icon: HiOutlineChartPie },
   { href: "/goals", label: "Goals", icon: HiOutlineFlag },
   { href: "/analytics", label: "Analytics", icon: HiOutlineChartBar },
-  { href: "/subscriptions", label: "Subscriptions", icon: HiOutlineCreditCard },
+  { href: "/subscriptions", label: "Recurring", icon: HiOutlineCreditCard },
   { href: "/investments", label: "Investments", icon: HiOutlineTrendingUp },
   { href: "/forecast", label: "Forecast", icon: HiOutlinePresentationChartLine },
   { href: "/settings", label: "Settings", icon: HiOutlineCog },
@@ -42,53 +40,14 @@ export function Sidebar({
   username?: string | null;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [prevPathname, setPrevPathname] = useState(pathname);
-
-  // Close the mobile drawer whenever the route changes. Adjusting state
-  // during render (rather than in an effect) avoids an extra render pass.
-  if (pathname !== prevPathname) {
-    setPrevPathname(pathname);
-    setOpen(false);
-  }
 
   return (
     <>
-      {/* Mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden dark:border-gray-800 dark:bg-gray-900">
-        <Logo iconClassName="h-7 w-7" textClassName="text-lg font-bold text-emerald-700 dark:text-emerald-400" />
-        <button
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          className="rounded-lg p-2 text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
-        >
-          <HiOutlineMenu className="h-6 w-6" />
-        </button>
-      </div>
+      <MobileNav links={links} userName={userName} />
 
-      {/* Backdrop */}
-      {open && (
-        <div
-          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-sm [animation:ui-fade_200ms_ease] lg:hidden"
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:sticky lg:top-0 lg:translate-x-0 dark:border-gray-800 dark:bg-gray-900 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white lg:flex dark:border-gray-800 dark:bg-gray-900">
         <div className="flex items-center justify-between px-6 py-5">
           <Logo />
-          <button
-            onClick={() => setOpen(false)}
-            aria-label="Close menu"
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-50 lg:hidden dark:text-gray-500 dark:hover:bg-gray-800"
-          >
-            <HiOutlineX className="h-5 w-5" />
-          </button>
         </div>
 
         <nav className="flex-1 space-y-1 px-3">
