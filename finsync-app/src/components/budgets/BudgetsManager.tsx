@@ -81,7 +81,7 @@ export function BudgetsManager({
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Set a monthly budget</h2>
 
@@ -120,7 +120,7 @@ export function BudgetsManager({
         <button
           type="submit"
           disabled={pending || availableCategories.length === 0}
-          className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
+          className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
           {availableCategories.length === 0
             ? "All categories budgeted"
@@ -130,7 +130,7 @@ export function BudgetsManager({
 
       <div className="space-y-3">
         {budgets.length === 0 && (
-          <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
+          <p className="ui-card rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
             No budgets set for this month yet.
           </p>
         )}
@@ -146,7 +146,7 @@ export function BudgetsManager({
                 animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
                 exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+                className="ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-sm font-medium">{b.category}</span>
@@ -167,7 +167,7 @@ export function BudgetsManager({
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                   <motion.div
-                    className={`h-full rounded-full ${over ? "bg-red-500" : "bg-emerald-500"}`}
+                    className={`ui-bar h-full rounded-full ${over ? "bg-red-500" : "bg-emerald-500"}`}
                     initial={{ width: 0 }}
                     animate={{ width: `${pct}%` }}
                     transition={{ duration: 0.6, ease: "easeOut" }}

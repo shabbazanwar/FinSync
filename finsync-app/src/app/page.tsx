@@ -130,6 +130,8 @@ export default async function Home() {
     <div className="flex flex-1 flex-col">
       {/* Hero band */}
       <section className="relative overflow-hidden bg-linear-to-br from-emerald-600 via-emerald-600 to-teal-700 pb-32">
+        <div className="ui-blob -top-20 right-10 h-96 w-96 bg-teal-300/30" />
+        <div className="ui-blob bottom-0 -left-20 h-80 w-80 bg-emerald-300/30" style={{ animationDelay: "-7s" }} />
         <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5 sm:px-10">
           <Link href="/">
             <Logo textClassName="text-xl font-bold text-white" inverse />
@@ -164,7 +166,7 @@ export default async function Home() {
           </div>
         </header>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-6 pb-16 sm:px-10 lg:grid-cols-2 lg:pt-10">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-6 pb-16 sm:px-10 lg:grid-cols-2 lg:pt-10">
           <div>
             <h1 className="animate-fade-up text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Bad with money?
@@ -184,9 +186,9 @@ export default async function Home() {
             >
               <Link
                 href="/signup"
-                className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-emerald-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                className="ui-arrow-host rounded-full bg-white px-6 py-3 text-sm font-semibold text-emerald-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
-                Create a free account
+                Create a free account <span className="ui-arrow">→</span>
               </Link>
               <Link
                 href="/login"
@@ -197,7 +199,9 @@ export default async function Home() {
             </div>
           </div>
 
-          <HeroPreviewPanel />
+          <div className="ui-float">
+            <HeroPreviewPanel />
+          </div>
         </div>
 
         {/* Wave divider */}
@@ -230,7 +234,7 @@ export default async function Home() {
           {features.map(({ icon: Icon, title, description }, i) => (
             <div
               key={title}
-              className="animate-fade-up rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+              className="animate-fade-up ui-card rounded-2xl border border-gray-200 bg-white p-5 text-left shadow-sm ui-lift dark:border-gray-800 dark:bg-gray-900"
               style={{ animationDelay: `${i * 80}ms` }}
             >
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
@@ -321,7 +325,7 @@ export default async function Home() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {personas.map(({ icon: Icon, title, description }, i) => (
               <Reveal key={title} delay={i * 0.08}>
-                <div className="h-full rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+                <div className="h-full ui-card rounded-2xl border border-gray-200 bg-white p-5 text-left shadow-sm ui-lift dark:border-gray-800 dark:bg-gray-900">
                   <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
                     <Icon className="h-5 w-5" />
                   </div>

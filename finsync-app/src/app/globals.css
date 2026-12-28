@@ -21,7 +21,8 @@
 }
 
 .animate-fade-up {
-  animation: fade-up 0.5s ease-out both;
+  /* backwards, not both: a held transform would block hover lifts. */
+  animation: fade-up 0.5s var(--ui-ease-out) backwards;
 }
 
 /* Fixed stagger steps so entrance sequences read consistently across pages
@@ -74,4 +75,116 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus,
 textarea:focus {
   box-shadow: 0 0 0 3px var(--color-emerald-100, #d1fae5);
+}
+
+/* ---- Motion system, adapted from the unilagtkd portal ---- */
+:root {
+  --ui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ui-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* Page arrival: one short cascade per navigation. */
+.ui-page > * > * { animation: ui-rise 360ms var(--ui-ease-out) backwards; }
+.ui-page > * > :nth-child(2) { animation-delay: 50ms; }
+.ui-page > * > :nth-child(3) { animation-delay: 95ms; }
+.ui-page > * > :nth-child(4) { animation-delay: 135ms; }
+.ui-page > * > :nth-child(n + 5) { animation-delay: 170ms; }
+
+.ui-card {
+  transition:
+    border-color 200ms ease,
+    box-shadow 260ms var(--ui-ease-out),
+    translate 260ms var(--ui-ease-out);
+}
+.ui-primary:not(:disabled):hover { box-shadow: 0 8px 18px -8px rgb(5 150 105 / 0.65); }
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-card:hover {
+    border-color: rgb(16 185 129 / 0.4);
+    box-shadow: 0 12px 28px -18px rgb(5 150 105 / 0.45);
+  }
+  .ui-lift:hover { translate: 0 -3px; }
+  .ui-arrow-host:hover .ui-arrow { transform: translateX(4px); }
+}
+.ui-arrow { display: inline-block; transition: transform 260ms var(--ui-ease-out); }
+
+/* A single sheen along a progress bar once it has filled. */
+.ui-bar { position: relative; overflow: hidden; }
+.ui-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  translate: -100% 0;
+  animation: ui-sheen 900ms 650ms var(--ui-ease-out);
+}
+
+/* Slow drifting shapes behind the hero and sign-in panel. */
+.ui-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(48px);
+  pointer-events: none;
+  animation: ui-drift 14s ease-in-out infinite alternate;
+}
+.ui-float { animation: ui-float 6s ease-in-out infinite alternate; }
+
+/* ---- Sign-in button: pill, loader, then a check or a cross ---- */
+button.ui-login {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2.75rem;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: #059669;
+  cursor: pointer;
+  clip-path: inset(0 0 round 999px);
+  transition:
+    clip-path 420ms cubic-bezier(0.77, 0, 0.175, 1),
+    background-color 240ms ease,
+    transform 300ms var(--ui-spring);
+}
+.ui-login > * { grid-area: 1 / 1; }
+button.ui-login:hover:not(:disabled), button.ui-login:focus-visible { background: #047857; }
+button.ui-login:disabled { cursor: progress; }
+button.ui-login:not([data-stage="idle"]) { clip-path: inset(0 calc(50% - 1.375rem) round 999px); }
+button.ui-login[data-stage="welcome"] { animation: ui-pop 460ms var(--ui-ease-out); }
+button.ui-login[data-stage="refused"] { background: #dc2626; animation: ui-shake 460ms var(--ui-ease-out); }
+.ui-login-label { transition: opacity 200ms 120ms ease; }
+.ui-login:not([data-stage="idle"]) .ui-login-label { opacity: 0; transition-delay: 0ms; }
+.ui-login-mark { width: 2.75rem; height: 2.75rem; opacity: 0; transition: opacity 160ms ease; }
+.ui-login:not([data-stage="idle"]) .ui-login-mark { opacity: 1; }
+.ui-login-ring { transform-origin: center; stroke-dasharray: 0.28 1; }
+.ui-login[data-stage="checking"] .ui-login-ring { animation: ui-spin 700ms linear infinite; }
+.ui-login:is([data-stage="welcome"], [data-stage="refused"]) .ui-login-ring { opacity: 0; }
+.ui-login-check, .ui-login-cross { visibility: hidden; stroke-dasharray: 1; }
+.ui-login[data-stage="welcome"] .ui-login-check,
+.ui-login[data-stage="refused"] .ui-login-cross {
+  visibility: visible;
+  animation: ui-draw 320ms 120ms var(--ui-ease-out) both;
+}
+
+@keyframes ui-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes ui-fade { from { opacity: 0; } }
+@keyframes ui-sheen { to { translate: 100% 0; } }
+@keyframes ui-drift { to { transform: translate3d(3rem, -2rem, 0) scale(1.15); } }
+@keyframes ui-float { to { translate: 0 -10px; } }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+@keyframes ui-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ui-pop { 45% { transform: scale(1.14); } }
+@keyframes ui-shake {
+  15% { transform: translateX(-10px); }
+  35% { transform: translateX(8px); }
+  55% { transform: translateX(-6px); }
+  75% { transform: translateX(3px); }
+}
+
+/* Keep fades, drop movement, for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-page > * > *, .animate-fade-up { animation-name: ui-fade; }
+  .ui-blob, .ui-float, .ui-bar::after,
+  button.ui-login[data-stage="welcome"], button.ui-login[data-stage="refused"] { animation: none; }
+  .ui-card, .ui-arrow, button.ui-login { transition: none; }
 }

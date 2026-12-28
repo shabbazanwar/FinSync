@@ -56,7 +56,7 @@ export default async function ForecastPage() {
         />
       </div>
 
-      <div className="animate-fade-up stagger-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+      <div className="animate-fade-up stagger-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
         <h2 className="mb-1 text-sm font-semibold">Projected balance</h2>
         <p className="mb-4 text-xs text-gray-400 dark:text-gray-500">
           Based on your trailing 3-month average income and expenses, plus

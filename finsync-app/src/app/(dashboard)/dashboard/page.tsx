@@ -1,4 +1,11 @@
 import { endOfMonth, format, startOfMonth, subMonths } from "date-fns";
+import {
+  HiOutlineCash,
+  HiOutlineFlag,
+  HiOutlineSparkles,
+  HiOutlineTrendingDown,
+  HiOutlineTrendingUp,
+} from "react-icons/hi";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -128,11 +135,11 @@ export default async function DashboardPage() {
         Welcome back{session?.user.name ? `, ${session.user.name}` : ""}
       </h1>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Net worth" value={netWorth} currency={currency} rate={rate} className="stagger-1" />
-        <StatCard label="Cash balance" value={totalBalance} currency={currency} rate={rate} className="stagger-2" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+        <StatCard label="Net worth" featured icon={<HiOutlineSparkles />} value={netWorth} currency={currency} rate={rate} className="stagger-1" />
+        <StatCard label="Cash balance" icon={<HiOutlineCash />} value={totalBalance} currency={currency} rate={rate} className="stagger-2" />
         <StatCard
-          label="Monthly income"
+          label="Monthly income" icon={<HiOutlineTrendingUp />}
           value={monthlyIncome}
           currency={currency}
           rate={rate}
@@ -140,7 +147,7 @@ export default async function DashboardPage() {
           className="stagger-3"
         />
         <StatCard
-          label="Monthly expenses"
+          label="Monthly expenses" icon={<HiOutlineTrendingDown />}
           value={monthlyExpense}
           currency={currency}
           rate={rate}
@@ -148,7 +155,7 @@ export default async function DashboardPage() {
           className="stagger-4"
         />
         <StatCard
-          label="Monthly savings"
+          label="Monthly savings" icon={<HiOutlineFlag />}
           value={monthlySavings}
           currency={currency}
           rate={rate}
@@ -160,14 +167,14 @@ export default async function DashboardPage() {
       <InsightsPanel insights={insights} className="stagger-6" />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="animate-fade-up stagger-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+        <div className="animate-fade-up stagger-6 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">
             Spending by category (this month)
           </h2>
           <CategoryPieChart data={pieData} currency={currency} rate={rate} />
         </div>
 
-        <div className="animate-fade-up stagger-7 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+        <div className="animate-fade-up stagger-7 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">
             Income vs expense (last 6 months)
           </h2>
@@ -175,7 +182,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="animate-fade-up stagger-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+      <div className="animate-fade-up stagger-8 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
         <h2 className="mb-4 text-sm font-semibold">Recent transactions</h2>
         {recentTransactions.length === 0 ? (
           <p className="py-6 text-center text-sm text-gray-400 dark:text-gray-500">

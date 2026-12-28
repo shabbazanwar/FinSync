@@ -69,14 +69,14 @@ export function Sidebar({
       {/* Backdrop */}
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-sm [animation:ui-fade_200ms_ease] lg:hidden"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:translate-x-0 dark:border-gray-800 dark:bg-gray-900 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:sticky lg:top-0 lg:translate-x-0 dark:border-gray-800 dark:bg-gray-900 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >

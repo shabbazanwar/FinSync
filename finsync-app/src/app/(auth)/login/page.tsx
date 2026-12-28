@@ -5,31 +5,38 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { AuthButton, type AuthStage } from "@/components/auth/AuthButton";
 import { PasswordInput } from "@/components/PasswordInput";
+
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export default function LoginPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [pending, setPending] = useState(false);
+  const [stage, setStage] = useState<AuthStage>("idle");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setPending(true);
+    setStage("checking");
 
+    // A network failure counts as a refusal, so the button never spins forever.
     const result = await signIn("credentials", {
       identifier,
       password,
       redirect: false,
-    });
+    }).catch(() => null);
 
-    setPending(false);
-
-    if (result?.error) {
-      toast.error("Invalid credentials");
+    if (!result || result.error) {
+      setStage("refused");
+      toast.error(result ? "Invalid credentials" : "Could not reach the server");
+      await pause(900);
+      setStage("idle");
       return;
     }
 
+    setStage("welcome");
+    await pause(600);
     router.push("/dashboard");
     router.refresh();
   }
@@ -37,7 +44,7 @@ export default function LoginPage() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+      className="animate-fade-up space-y-4 ui-card rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900"
     >
       <h2 className="text-lg font-semibold">Log in</h2>
 
@@ -66,13 +73,7 @@ export default function LoginPage() {
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
-      >
-        {pending ? "Logging in…" : "Log in"}
-      </button>
+      <AuthButton stage={stage} label="Log in" />
 
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         Don&apos;t have an account?{" "}

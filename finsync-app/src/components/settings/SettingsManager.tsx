@@ -79,7 +79,7 @@ export function SettingsManager({
     <div className="max-w-md space-y-6">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        className="animate-fade-up space-y-4 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Profile</h2>
 
@@ -153,7 +153,7 @@ export function SettingsManager({
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
+          className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
           {pending ? "Saving…" : "Save changes"}
         </button>
@@ -161,7 +161,7 @@ export function SettingsManager({
 
       <form
         onSubmit={handlePasswordSubmit}
-        className="animate-fade-up space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        className="animate-fade-up space-y-4 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Change password</h2>
 
@@ -202,7 +202,7 @@ export function SettingsManager({
         </button>
       </form>
 
-      <div className="animate-fade-up space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="animate-fade-up space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <h2 className="text-sm font-semibold">Appearance</h2>
         <ThemeToggle label />
       </div>

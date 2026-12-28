@@ -88,7 +88,7 @@ export default async function AnalyticsPage() {
         />
       </div>
 
-      <div className="animate-fade-up stagger-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+      <div className="animate-fade-up stagger-4 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
         <h2 className="mb-4 text-sm font-semibold">Spending trend</h2>
         <TrendLineChart
           data={monthlySeries.map(({ month, net }) => ({ month, net }))}
@@ -98,14 +98,14 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="animate-fade-up stagger-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+        <div className="animate-fade-up stagger-5 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">
             Spending by category (12 months)
           </h2>
           <CategoryPieChart data={pieData} currency={currency} rate={rate} />
         </div>
 
-        <div className="animate-fade-up stagger-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+        <div className="animate-fade-up stagger-6 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
           <h2 className="mb-4 text-sm font-semibold">Income vs expense</h2>
           <IncomeExpenseBarChart
             data={monthlySeries.map(({ month, income, expense }) => ({

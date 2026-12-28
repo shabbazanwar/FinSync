@@ -108,7 +108,7 @@ export function GoalsManager({
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">New savings goal</h2>
 
@@ -155,7 +155,7 @@ export function GoalsManager({
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
+          className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
           Create goal
         </button>
@@ -163,7 +163,7 @@ export function GoalsManager({
 
       <div className="space-y-3">
         {goals.length === 0 && (
-          <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
+          <p className="ui-card rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
             No savings goals yet.
           </p>
         )}
@@ -182,7 +182,7 @@ export function GoalsManager({
                 animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
                 exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+                className="ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <div>
@@ -204,7 +204,7 @@ export function GoalsManager({
 
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                   <motion.div
-                    className={`h-full rounded-full ${achieved ? "bg-emerald-500" : "bg-emerald-400"}`}
+                    className={`ui-bar h-full rounded-full ${achieved ? "bg-emerald-500" : "bg-emerald-400"}`}
                     initial={{ width: 0 }}
                     animate={{ width: `${pct}%` }}
                     transition={{ duration: 0.6, ease: "easeOut" }}

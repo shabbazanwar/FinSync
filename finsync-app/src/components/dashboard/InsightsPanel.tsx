@@ -18,7 +18,7 @@ export function InsightsPanel({
 
   return (
     <div
-      className={`animate-fade-up rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 ${className}`}
+      className={`animate-fade-up ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 ${className}`}
     >
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
         <HiOutlineSparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />

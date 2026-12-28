@@ -134,7 +134,7 @@ export function SubscriptionsManager({
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-up h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
         <h2 className="text-sm font-semibold">Add a subscription</h2>
 
@@ -241,7 +241,7 @@ export function SubscriptionsManager({
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
+          className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
           {type === "INCOME" ? "Add recurring income" : "Add subscription"}
         </button>
@@ -249,7 +249,7 @@ export function SubscriptionsManager({
 
       <div className="space-y-4">
         <div className="animate-fade-up grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="flex items-center justify-between ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">Total recurring cost</p>
               <p className="mt-1 text-2xl font-semibold text-gray-900 tabular-nums dark:text-gray-50">
@@ -263,7 +263,7 @@ export function SubscriptionsManager({
               label="Show cancelled"
             />
           </div>
-          <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
             <p className="text-sm text-gray-500 dark:text-gray-400">Total recurring income</p>
             <p className="mt-1 text-2xl font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
               {formatCurrency(totalMonthlyIncome, currency, rate)}
@@ -274,7 +274,7 @@ export function SubscriptionsManager({
 
         <div className="space-y-3">
           {visible.length === 0 && (
-            <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
+            <p className="ui-card rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
               No subscriptions yet.
             </p>
           )}
@@ -291,7 +291,7 @@ export function SubscriptionsManager({
                 }}
                 exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+                className="flex items-center justify-between ui-card rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div>
                   <p className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-50">

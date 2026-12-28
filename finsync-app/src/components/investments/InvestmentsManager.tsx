@@ -120,7 +120,7 @@ export function InvestmentsManager({
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <form
           onSubmit={handleSubmit}
-          className="animate-fade-up stagger-4 h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+          className="animate-fade-up stagger-4 h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
         >
           <h2 className="text-sm font-semibold">Add a holding</h2>
 
@@ -187,7 +187,7 @@ export function InvestmentsManager({
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
+            className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
           >
             Add holding
           </button>
@@ -195,7 +195,7 @@ export function InvestmentsManager({
 
         <div className="space-y-6">
           {allocation.length > 0 && (
-            <div className="animate-fade-up stagger-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="animate-fade-up stagger-5 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
               <h2 className="mb-4 text-sm font-semibold">Allocation</h2>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
@@ -233,7 +233,7 @@ export function InvestmentsManager({
 
           <div className="space-y-3">
             {investments.length === 0 && (
-              <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
+              <p className="ui-card rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
                 No holdings yet.
               </p>
             )}
@@ -248,7 +248,7 @@ export function InvestmentsManager({
                     animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
                     exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+                    className="flex items-center justify-between ui-card rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
                   >
                     <div className="flex items-center gap-3">
                       <span
