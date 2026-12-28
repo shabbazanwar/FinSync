@@ -15,7 +15,7 @@ export default async function TransactionsPage() {
     <div>
       <h1 className="animate-fade-up mb-1 text-2xl font-semibold">Transactions</h1>
       <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-        Money that has already moved. For anything that repeats, set it up once under Recurring.
+        Money that has already moved. For anything that repeats, set it up once under Subscriptions.
       </p>
       <TransactionsManager
         currency={currency}

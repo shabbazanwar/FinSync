@@ -22,11 +22,11 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: HiOutlineHome },
-  { href: "/transactions", label: "Transactions", icon: HiOutlineSwitchHorizontal },
+  { href: "/subscriptions", label: "Subscriptions", icon: HiOutlineCreditCard },
   { href: "/budgets", label: "Budgets", icon: HiOutlineChartPie },
   { href: "/goals", label: "Goals", icon: HiOutlineFlag },
   { href: "/analytics", label: "Analytics", icon: HiOutlineChartBar },
-  { href: "/subscriptions", label: "Recurring", icon: HiOutlineCreditCard },
+  { href: "/transactions", label: "Transactions", icon: HiOutlineSwitchHorizontal },
   { href: "/investments", label: "Investments", icon: HiOutlineTrendingUp },
   { href: "/forecast", label: "Forecast", icon: HiOutlinePresentationChartLine },
   { href: "/settings", label: "Settings", icon: HiOutlineCog },

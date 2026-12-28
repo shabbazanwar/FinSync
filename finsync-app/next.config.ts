@@ -26,6 +26,9 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Lets a phone on the same Wi-Fi or hotspot use `npm run dev`; without this
+  // the dev scripts are refused and no button on the page responds.
+  allowedDevOrigins: ["192.168.*.*", "172.20.10.*"],
   async headers() {
     return [
       {
