@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { subscriptionSchema } from "@/lib/validations";
@@ -16,7 +17,12 @@ export async function PATCH(
   }
 
   const body = await request.json();
-  const parsed = subscriptionSchema.partial().safeParse(body);
+  // .partial() keeps the schema's defaults, so without this override a
+  // { active: false } request would silently turn income into an expense.
+  const parsed = subscriptionSchema
+    .extend({ type: z.enum(["INCOME", "EXPENSE"]) })
+    .partial()
+    .safeParse(body);
   if (!parsed.success) {
     return Response.json(
       { error: parsed.error.issues[0]?.message ?? "Invalid input" },

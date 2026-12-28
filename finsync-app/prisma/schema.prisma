@@ -188,8 +188,12 @@ model Investment {
   userId       String
   name         String
   type         InvestmentType
-  costBasis    Int // minor units (kobo)
-  currentValue Int // minor units (kobo)
+  costBasis    BigInt // minor units (kobo)
+  currentValue BigInt // minor units (kobo)
+  // Set both to have currentValue follow the market price.
+  symbol         String?
+  quantity       Float?
+  priceUpdatedAt DateTime?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 

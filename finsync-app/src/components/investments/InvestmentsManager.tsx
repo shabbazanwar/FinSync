@@ -16,6 +16,9 @@ export type Investment = {
   type: "STOCK" | "ETF" | "MUTUAL_FUND" | "CRYPTO" | "REAL_ESTATE" | "OTHER";
   costBasis: number;
   currentValue: number;
+  symbol: string | null;
+  quantity: number | null;
+  priceUpdatedAt: string | null;
 };
 
 const TYPE_LABEL: Record<Investment["type"], string> = {
@@ -44,6 +47,11 @@ export function InvestmentsManager({
   const [costBasis, setCostBasis] = useState("");
   const [currentValue, setCurrentValue] = useState("");
   const [pending, setPending] = useState(false);
+  const [symbol, setSymbol] = useState("");
+  const [quantity, setQuantity] = useState("");
+
+  const canTrack = type === "STOCK" || type === "ETF" || type === "CRYPTO";
+  const tracking = canTrack && symbol.trim() !== "";
 
   const totalValue = investments.reduce((sum, i) => sum + i.currentValue, 0);
   const totalCost = investments.reduce((sum, i) => sum + i.costBasis, 0);
@@ -61,6 +69,10 @@ export function InvestmentsManager({
     e.preventDefault();
     const cost = Number(costBasis);
     const value = Number(currentValue);
+    if (tracking && !(Number(quantity) > 0)) {
+      toast.error("Enter how many you hold");
+      return;
+    }
     if (!name.trim() || !cost || cost <= 0 || value < 0) {
       toast.error("Enter a name, cost basis, and current value");
       return;
@@ -74,13 +86,15 @@ export function InvestmentsManager({
         name,
         type,
         costBasis: Math.round(cost * 100),
-        currentValue: Math.round(value * 100),
+        currentValue: tracking ? 0 : Math.round(value * 100),
+        ...(tracking && { symbol: symbol.trim(), quantity: Number(quantity) }),
       }),
     });
     setPending(false);
 
     if (!res.ok) {
-      toast.error("Could not add investment");
+      const data = await res.json().catch(() => ({}));
+      toast.error(data.error ?? "Could not add investment");
       return;
     }
 
@@ -89,6 +103,8 @@ export function InvestmentsManager({
     setName("");
     setCostBasis("");
     setCurrentValue("");
+    setSymbol("");
+    setQuantity("");
     toast.success("Investment added");
   }
 
@@ -169,20 +185,54 @@ export function InvestmentsManager({
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-              Current value
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              required
-              value={currentValue}
-              onChange={(e) => setCurrentValue(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-            />
-          </div>
+          {canTrack && (
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="symbol" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+                  Symbol (for live price)
+                </label>
+                <input
+                  id="symbol"
+                  value={symbol}
+                  onChange={(e) => setSymbol(e.target.value)}
+                  placeholder={type === "CRYPTO" ? "e.g. BTC" : "e.g. AAPL"}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+              </div>
+              <div>
+                <label htmlFor="quantity" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+                  Quantity
+                </label>
+                <input
+                  id="quantity"
+                  type="number"
+                  min="0"
+                  step="any"
+                  required={tracking}
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+              </div>
+            </div>
+          )}
+
+          {!tracking && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+                Current value
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                value={currentValue}
+                onChange={(e) => setCurrentValue(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              />
+            </div>
+          )}
 
           <button
             type="submit"
@@ -259,8 +309,11 @@ export function InvestmentsManager({
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                           {inv.name}
                         </p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
+                        <p suppressHydrationWarning className="text-xs text-gray-400 dark:text-gray-500">
                           {TYPE_LABEL[inv.type]}
+                          {inv.symbol && ` · ${inv.quantity} ${inv.symbol}`}
+                          {inv.priceUpdatedAt &&
+                            ` · price as of ${new Date(inv.priceUpdatedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
                         </p>
                       </div>
                     </div>

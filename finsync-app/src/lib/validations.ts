@@ -72,6 +72,8 @@ export const investmentSchema = z.object({
   type: z.enum(["STOCK", "ETF", "MUTUAL_FUND", "CRYPTO", "REAL_ESTATE", "OTHER"]),
   costBasis: z.number().int().positive(),
   currentValue: z.number().int().nonnegative(),
+  symbol: z.string().trim().regex(/^[A-Za-z0-9.-]{1,12}$/, "That symbol doesn't look right").optional(),
+  quantity: z.number().positive().optional(),
 });
 
 export const userSettingsSchema = z.object({

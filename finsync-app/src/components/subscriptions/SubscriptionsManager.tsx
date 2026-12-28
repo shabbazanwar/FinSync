@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
-import { HiOutlineTrash } from "react-icons/hi";
+import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/categories";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { toMonthlyCost } from "@/lib/subscriptions";
@@ -47,6 +47,7 @@ export function SubscriptionsManager({
   );
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [pending, setPending] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const categories = type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const visible = subscriptions.filter((s) => showCancelled || s.active);
@@ -66,6 +67,23 @@ export function SubscriptionsManager({
     [subscriptions]
   );
 
+  function startEdit(s: Subscription) {
+    setEditingId(s.id);
+    setType(s.type);
+    setName(s.name);
+    setAmount(String(s.amount / 100));
+    setBillingCycle(s.billingCycle);
+    setNextBillingDate(s.nextBillingDate.slice(0, 10));
+    setCategory(s.category);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setAmount("");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const value = Number(amount);
@@ -75,8 +93,8 @@ export function SubscriptionsManager({
     }
 
     setPending(true);
-    const res = await fetch("/api/subscriptions", {
-      method: "POST",
+    const res = await fetch(editingId ? `/api/subscriptions/${editingId}` : "/api/subscriptions", {
+      method: editingId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name,
@@ -90,19 +108,20 @@ export function SubscriptionsManager({
     setPending(false);
 
     if (!res.ok) {
-      toast.error("Could not add subscription");
+      toast.error("Could not save subscription");
       return;
     }
 
     const saved = await res.json();
     setSubscriptions((prev) =>
-      [...prev, saved].sort((a, b) =>
+      [...prev.filter((s) => s.id !== saved.id), saved].sort((a, b) =>
         a.nextBillingDate.localeCompare(b.nextBillingDate)
       )
     );
-    setName("");
-    setAmount("");
-    toast.success(type === "INCOME" ? "Recurring income added" : "Subscription added");
+    toast.success(
+      editingId ? "Changes saved" : type === "INCOME" ? "Recurring income added" : "Subscription added"
+    );
+    resetForm();
   }
 
   async function handleCancel(id: string) {
@@ -117,6 +136,7 @@ export function SubscriptionsManager({
     }
     const saved = await res.json();
     setSubscriptions((prev) => prev.map((s) => (s.id === id ? saved : s)));
+    if (editingId === id) resetForm();
     toast.success("Cancelled");
   }
 
@@ -127,6 +147,7 @@ export function SubscriptionsManager({
       return;
     }
     setSubscriptions((prev) => prev.filter((s) => s.id !== id));
+    if (editingId === id) resetForm();
     toast.success("Deleted");
   }
 
@@ -136,7 +157,9 @@ export function SubscriptionsManager({
         onSubmit={handleSubmit}
         className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
-        <h2 className="text-sm font-semibold">Add a subscription</h2>
+        <h2 className="text-sm font-semibold">
+          {editingId ? "Edit subscription" : "Add a subscription"}
+        </h2>
 
         <div className="flex gap-2">
           {(["EXPENSE", "INCOME"] as const).map((t) => (
@@ -243,8 +266,17 @@ export function SubscriptionsManager({
           disabled={pending}
           className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
-          {type === "INCOME" ? "Add recurring income" : "Add subscription"}
+          {editingId ? "Save changes" : type === "INCOME" ? "Add recurring income" : "Add subscription"}
         </button>
+        {editingId && (
+          <button
+            type="button"
+            onClick={resetForm}
+            className="w-full rounded-lg py-1.5 text-sm font-medium text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800"
+          >
+            Cancel editing
+          </button>
+        )}
       </form>
 
       <div className="space-y-4">
@@ -325,6 +357,13 @@ export function SubscriptionsManager({
                       /{CYCLE_LABEL[s.billingCycle]}
                     </span>
                   </span>
+                  <button
+                    onClick={() => startEdit(s)}
+                    className="text-gray-400 transition-colors hover:text-emerald-600 dark:text-gray-500"
+                    aria-label={`Edit ${s.name}`}
+                  >
+                    <HiOutlinePencil className="h-4 w-4" />
+                  </button>
                   {s.active ? (
                     <button
                       onClick={() => handleCancel(s.id)}

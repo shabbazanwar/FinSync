@@ -1,5 +1,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { liveValue, supportsLivePrice } from "@/lib/prices";
+import { serializeInvestment } from "@/lib/serializeInvestment";
 import { investmentSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -11,13 +13,7 @@ export async function GET() {
     orderBy: { createdAt: "desc" },
   });
 
-  return Response.json(
-    investments.map((i) => ({
-      ...i,
-      costBasis: i.costBasis,
-      currentValue: i.currentValue,
-    }))
-  );
+  return Response.json(investments.map(serializeInvestment));
 }
 
 export async function POST(request: Request) {
@@ -33,16 +29,33 @@ export async function POST(request: Request) {
     );
   }
 
+  const { symbol, quantity, ...data } = parsed.data;
+  let tracked = {};
+  if (symbol) {
+    if (!quantity || !supportsLivePrice(data.type)) {
+      return Response.json(
+        { error: "Live prices need a quantity and a stock, ETF or crypto holding" },
+        { status: 400 }
+      );
+    }
+    const value = await liveValue(session.user.id, { type: data.type, symbol, quantity });
+    if (value === null) {
+      const needsKey = data.type !== "CRYPTO" && !process.env.FINNHUB_API_KEY;
+      return Response.json(
+        {
+          error: needsKey
+            ? "Stock prices aren't set up yet (FINNHUB_API_KEY is missing)"
+            : `Couldn't get a price for ${symbol.toUpperCase()}`,
+        },
+        { status: 400 }
+      );
+    }
+    tracked = { symbol: symbol.toUpperCase(), quantity, currentValue: value, priceUpdatedAt: new Date() };
+  }
+
   const investment = await prisma.investment.create({
-    data: { ...parsed.data, userId: session.user.id },
+    data: { ...data, ...tracked, userId: session.user.id },
   });
 
-  return Response.json(
-    {
-      ...investment,
-      costBasis: investment.costBasis,
-      currentValue: investment.currentValue,
-    },
-    { status: 201 }
-  );
+  return Response.json(serializeInvestment(investment), { status: 201 });
 }

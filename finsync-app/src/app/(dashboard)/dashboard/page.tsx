@@ -12,6 +12,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { CategoryPieChart } from "@/components/charts/CategoryPieChart";
 import { IncomeExpenseBarChart } from "@/components/charts/IncomeExpenseBarChart";
 import { InsightsPanel } from "@/components/dashboard/InsightsPanel";
+import { refreshPrices } from "@/lib/prices";
 import { generateInsights } from "@/lib/insights";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getDisplayCurrency } from "@/lib/getUserCurrency";
@@ -20,6 +21,8 @@ export default async function DashboardPage() {
   const session = await auth();
   const userId = session!.user.id;
   const { currency, rate } = await getDisplayCurrency(userId);
+
+  await refreshPrices(userId);
 
   const now = new Date();
   const monthStart = startOfMonth(now);
@@ -93,7 +96,7 @@ export default async function DashboardPage() {
 
   const netWorth =
     totalBalance +
-    investments.reduce((sum, i) => sum + i.currentValue, 0);
+    investments.reduce((sum, i) => sum + Number(i.currentValue), 0);
 
   const insights = generateInsights(
     thisMonth.map((t) => ({

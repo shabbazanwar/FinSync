@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { serializeInvestment } from "@/lib/serializeInvestment";
 import { investmentSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -29,11 +30,7 @@ export async function PATCH(
     data: parsed.data,
   });
 
-  return Response.json({
-    ...investment,
-    costBasis: investment.costBasis,
-    currentValue: investment.currentValue,
-  });
+  return Response.json(serializeInvestment(investment));
 }
 
 export async function DELETE(
