@@ -45,6 +45,19 @@ export function TransactionsManager({
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"ALL" | "INCOME" | "EXPENSE">("ALL");
+
+  const needle = query.trim().toLowerCase();
+  const visible = transactions.filter(
+    (t) =>
+      (filter === "ALL" || t.type === filter) &&
+      (!needle ||
+        [t.category, t.note ?? "", formatDate(t.date), String(t.amount / 100)]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle))
+  );
 
   const categories =
     form.type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -233,7 +246,28 @@ export function TransactionsManager({
         </div>
       </form>
 
-      <div className="animate-fade-up overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="min-w-0 space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search category, note, date or amount"
+            aria-label="Search transactions"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          />
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as typeof filter)}
+            aria-label="Filter by type"
+            className="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          >
+            <option value="ALL">All</option>
+            <option value="INCOME">Income</option>
+            <option value="EXPENSE">Expenses</option>
+          </select>
+        </div>
+        <div className="animate-fade-up overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <table className="w-full min-w-[560px] text-sm">
           <thead className="bg-gray-50 text-left text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
             <tr>
@@ -245,15 +279,15 @@ export function TransactionsManager({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-            {transactions.length === 0 && (
+            {visible.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-gray-400 dark:text-gray-500">
-                  No transactions yet.
+                  {transactions.length === 0 ? "No transactions yet." : "Nothing matches your search."}
                 </td>
               </tr>
             )}
             <AnimatePresence initial={false}>
-              {transactions.map((t) => (
+              {visible.map((t) => (
                 <motion.tr
                   key={t.id}
                   layout
@@ -299,6 +333,7 @@ export function TransactionsManager({
             </AnimatePresence>
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

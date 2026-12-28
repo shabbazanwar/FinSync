@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { serializeInvestment } from "@/lib/serializeInvestment";
-import { investmentSchema } from "@/lib/validations";
+import { investmentData } from "@/lib/investmentInput";
 
 export async function PATCH(
   request: Request,
@@ -16,20 +16,10 @@ export async function PATCH(
     return new Response(null, { status: 404 });
   }
 
-  const body = await request.json();
-  const parsed = investmentSchema.partial().safeParse(body);
-  if (!parsed.success) {
-    return Response.json(
-      { error: parsed.error.issues[0]?.message ?? "Invalid input" },
-      { status: 400 }
-    );
-  }
+  const { data, error } = await investmentData(session.user.id, await request.json());
+  if (!data) return Response.json({ error }, { status: 400 });
 
-  const investment = await prisma.investment.update({
-    where: { id },
-    data: parsed.data,
-  });
-
+  const investment = await prisma.investment.update({ where: { id }, data });
   return Response.json(serializeInvestment(investment));
 }
 

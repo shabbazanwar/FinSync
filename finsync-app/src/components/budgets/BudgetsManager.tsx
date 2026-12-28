@@ -3,7 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
-import { HiOutlineTrash } from "react-icons/hi";
+import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { EXPENSE_CATEGORIES } from "@/lib/categories";
 import { formatCurrency } from "@/lib/format";
 
@@ -29,6 +29,30 @@ export function BudgetsManager({
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [monthlyLimit, setMonthlyLimit] = useState("");
   const [pending, setPending] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; value: string } | null>(null);
+
+  async function handleSaveLimit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const limit = Number(editing.value);
+    if (!limit || limit <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    const monthlyLimit = Math.round(limit * 100);
+    const res = await fetch(`/api/budgets/${editing.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ monthlyLimit }),
+    });
+    if (!res.ok) {
+      toast.error("Could not update budget");
+      return;
+    }
+    setBudgets((prev) => prev.map((b) => (b.id === editing.id ? { ...b, monthlyLimit } : b)));
+    setEditing(null);
+    toast.success("Budget updated");
+  }
 
   const availableCategories = EXPENSE_CATEGORIES.filter(
     (c) => !budgets.some((b) => b.category === c)
@@ -157,6 +181,14 @@ export function BudgetsManager({
                       {formatCurrency(b.spent, currency, rate)} / {formatCurrency(b.monthlyLimit, currency, rate)}
                     </span>
                     <button
+                    type="button"
+                    onClick={() => setEditing({ id: b.id, value: String(b.monthlyLimit / 100) })}
+                    className="text-gray-400 transition-colors hover:text-emerald-600 dark:text-gray-500"
+                    aria-label={`Edit ${b.category} budget`}
+                  >
+                    <HiOutlinePencil className="h-4 w-4" />
+                  </button>
+                    <button
                       onClick={() => handleDelete(b.id)}
                       className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
                       aria-label="Delete"
@@ -165,6 +197,22 @@ export function BudgetsManager({
                     </button>
                   </div>
                 </div>
+                {editing?.id === b.id && (
+                  <form onSubmit={handleSaveLimit} className="ui-open mb-3 flex gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      autoFocus
+                      aria-label="New monthly limit"
+                      value={editing.value}
+                      onChange={(e) => setEditing({ id: b.id, value: e.target.value })}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                    />
+                    <button type="submit" className="shrink-0 rounded-lg bg-emerald-600 px-3 text-sm font-medium text-white">Save</button>
+                    <button type="button" onClick={() => setEditing(null)} className="shrink-0 px-2 text-sm text-gray-500">Cancel</button>
+                  </form>
+                )}
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                   <motion.div
                     className={`ui-bar h-full rounded-full ${over ? "bg-red-500" : "bg-emerald-500"}`}

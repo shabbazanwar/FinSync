@@ -3,7 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
-import { HiOutlineTrash } from "react-icons/hi";
+import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 export type Goal = {
@@ -30,6 +30,23 @@ export function GoalsManager({
   const [pending, setPending] = useState(false);
   const [contribution, setContribution] = useState<Record<string, string>>({});
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  function startEdit(g: Goal) {
+    setEditingId(g.id);
+    setTitle(g.title);
+    setTargetAmount(String(g.targetAmount / 100));
+    setDeadline(g.deadline?.slice(0, 10) ?? "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setTargetAmount("");
+    setDeadline("");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const target = Number(targetAmount);
@@ -39,34 +56,40 @@ export function GoalsManager({
     }
 
     setPending(true);
-    const res = await fetch("/api/goals", {
-      method: "POST",
+    const res = await fetch(editingId ? `/api/goals/${editingId}` : "/api/goals", {
+      method: editingId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title,
         targetAmount: Math.round(target * 100),
-        deadline: deadline || undefined,
+        deadline: deadline || (editingId ? null : undefined),
       }),
     });
     setPending(false);
 
     if (!res.ok) {
-      toast.error("Could not create goal");
+      toast.error("Could not save goal");
       return;
     }
 
     const saved = await res.json();
-    setGoals((prev) => [saved, ...prev]);
-    setTitle("");
-    setTargetAmount("");
-    setDeadline("");
-    toast.success("Goal created");
+    setGoals((prev) =>
+      editingId ? prev.map((g) => (g.id === editingId ? saved : g)) : [saved, ...prev]
+    );
+    toast.success(editingId ? "Goal updated" : "Goal created");
+    resetForm();
   }
 
-  async function handleContribute(goal: Goal) {
+  async function handleContribute(goal: Goal, direction: 1 | -1 = 1) {
     const amount = Number(contribution[goal.id]);
     if (!amount || amount <= 0) {
       toast.error("Enter a valid amount");
+      return;
+    }
+
+    const next = goal.currentAmount + direction * Math.round(amount * 100);
+    if (next < 0) {
+      toast.error("That's more than this goal holds");
       return;
     }
 
@@ -74,7 +97,7 @@ export function GoalsManager({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        currentAmount: goal.currentAmount + Math.round(amount * 100),
+        currentAmount: next,
       }),
     });
 
@@ -87,10 +110,10 @@ export function GoalsManager({
     setGoals((prev) => prev.map((g) => (g.id === goal.id ? saved : g)));
     setContribution((prev) => ({ ...prev, [goal.id]: "" }));
 
-    if (saved.currentAmount >= saved.targetAmount) {
+    if (direction === 1 && saved.currentAmount >= saved.targetAmount) {
       toast.success(`🎉 Goal "${saved.title}" achieved!`);
     } else {
-      toast.success("Contribution added");
+      toast.success(direction === 1 ? "Contribution added" : "Money withdrawn");
     }
   }
 
@@ -101,6 +124,7 @@ export function GoalsManager({
       return;
     }
     setGoals((prev) => prev.filter((g) => g.id !== id));
+    if (editingId === id) resetForm();
     toast.success("Goal deleted");
   }
 
@@ -110,7 +134,7 @@ export function GoalsManager({
         onSubmit={handleSubmit}
         className="animate-fade-up h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       >
-        <h2 className="text-sm font-semibold">New savings goal</h2>
+        <h2 className="text-sm font-semibold">{editingId ? "Edit goal" : "New savings goal"}</h2>
 
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -157,8 +181,13 @@ export function GoalsManager({
           disabled={pending}
           className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
         >
-          Create goal
+          {editingId ? "Save changes" : "Create goal"}
         </button>
+        {editingId && (
+          <button type="button" onClick={resetForm} className="w-full py-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+            Cancel editing
+          </button>
+        )}
       </form>
 
       <div className="space-y-3">
@@ -193,6 +222,15 @@ export function GoalsManager({
                       </p>
                     )}
                   </div>
+                  <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(g)}
+                    className="text-gray-400 transition-colors hover:text-emerald-600 dark:text-gray-500"
+                    aria-label={`Edit ${g.title}`}
+                  >
+                    <HiOutlinePencil className="h-4 w-4" />
+                  </button>
                   <button
                     onClick={() => handleDelete(g.id)}
                     className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"
@@ -200,6 +238,7 @@ export function GoalsManager({
                   >
                     <HiOutlineTrash className="h-4 w-4" />
                   </button>
+                  </div>
                 </div>
 
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
@@ -216,13 +255,13 @@ export function GoalsManager({
                   {achieved && " — goal reached!"}
                 </p>
 
-                {!achieved && (
+                {(
                   <div className="mt-3 flex gap-2">
                     <input
                       type="number"
                       min="0"
                       step="0.01"
-                      placeholder="Add funds"
+                      placeholder="Amount"
                       value={contribution[g.id] ?? ""}
                       onChange={(e) =>
                         setContribution((prev) => ({
@@ -237,6 +276,13 @@ export function GoalsManager({
                       className="shrink-0 rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600"
                     >
                       Add
+                    </button>
+                    <button
+                      onClick={() => handleContribute(g, -1)}
+                      disabled={g.currentAmount === 0}
+                      className="shrink-0 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-600 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
+                    >
+                      Withdraw
                     </button>
                   </div>
                 )}

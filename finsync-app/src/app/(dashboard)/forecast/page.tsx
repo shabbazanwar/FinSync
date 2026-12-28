@@ -20,6 +20,7 @@ export default async function ForecastPage() {
       type: t.type,
       amount: t.amount,
       date: t.date,
+      subscriptionId: t.subscriptionId,
     })),
     subscriptions.map((s) => ({
       type: s.type,

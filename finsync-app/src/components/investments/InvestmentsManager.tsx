@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { AnimatePresence, motion } from "motion/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { HiOutlineTrash } from "react-icons/hi";
+import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { chartInk, colorForInvestmentType } from "@/lib/chartColors";
 import { formatCurrency } from "@/lib/format";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -65,6 +65,28 @@ export function InvestmentsManager({
     return Array.from(totals, ([type, value]) => ({ type, value }));
   }, [investments]);
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  function startEdit(i: Investment) {
+    setEditingId(i.id);
+    setName(i.name);
+    setType(i.type);
+    setCostBasis(String(i.costBasis / 100));
+    setCurrentValue(String(i.currentValue / 100));
+    setSymbol(i.symbol ?? "");
+    setQuantity(i.quantity ? String(i.quantity) : "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setCostBasis("");
+    setCurrentValue("");
+    setSymbol("");
+    setQuantity("");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cost = Number(costBasis);
@@ -79,8 +101,8 @@ export function InvestmentsManager({
     }
 
     setPending(true);
-    const res = await fetch("/api/investments", {
-      method: "POST",
+    const res = await fetch(editingId ? `/api/investments/${editingId}` : "/api/investments", {
+      method: editingId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name,
@@ -94,18 +116,16 @@ export function InvestmentsManager({
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      toast.error(data.error ?? "Could not add investment");
+      toast.error(data.error ?? "Could not save investment");
       return;
     }
 
     const saved = await res.json();
-    setInvestments((prev) => [saved, ...prev]);
-    setName("");
-    setCostBasis("");
-    setCurrentValue("");
-    setSymbol("");
-    setQuantity("");
-    toast.success("Investment added");
+    setInvestments((prev) =>
+      editingId ? prev.map((i) => (i.id === editingId ? saved : i)) : [saved, ...prev]
+    );
+    toast.success(editingId ? "Holding updated" : "Investment added");
+    resetForm();
   }
 
   async function handleDelete(id: string) {
@@ -115,6 +135,7 @@ export function InvestmentsManager({
       return;
     }
     setInvestments((prev) => prev.filter((i) => i.id !== id));
+    if (editingId === id) resetForm();
     toast.success("Investment deleted");
   }
 
@@ -138,7 +159,7 @@ export function InvestmentsManager({
           onSubmit={handleSubmit}
           className="animate-fade-up stagger-4 h-fit space-y-3 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
         >
-          <h2 className="text-sm font-semibold">Add a holding</h2>
+          <h2 className="text-sm font-semibold">{editingId ? "Edit holding" : "Add a holding"}</h2>
 
           <div>
             <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -239,8 +260,13 @@ export function InvestmentsManager({
             disabled={pending}
             className="w-full ui-primary rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 disabled:opacity-60"
           >
-            Add holding
+            {editingId ? "Save changes" : "Add holding"}
           </button>
+          {editingId && (
+            <button type="button" onClick={resetForm} className="w-full py-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+              Cancel editing
+            </button>
+          )}
         </form>
 
         <div className="space-y-6">
@@ -329,6 +355,14 @@ export function InvestmentsManager({
                           {formatCurrency(gain, currency, rate)}
                         </p>
                       </div>
+                      <button
+                    type="button"
+                    onClick={() => startEdit(inv)}
+                    className="text-gray-400 transition-colors hover:text-emerald-600 dark:text-gray-500"
+                    aria-label={`Edit ${inv.name}`}
+                  >
+                    <HiOutlinePencil className="h-4 w-4" />
+                  </button>
                       <button
                         onClick={() => handleDelete(inv.id)}
                         className="text-gray-400 transition-colors hover:text-red-600 dark:text-gray-500"

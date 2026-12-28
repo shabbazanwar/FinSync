@@ -89,7 +89,7 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="animate-fade-up stagger-4 ui-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
-        <h2 className="mb-4 text-sm font-semibold">Spending trend</h2>
+        <h2 className="mb-4 text-sm font-semibold">Monthly net (income minus expenses)</h2>
         <TrendLineChart
           data={monthlySeries.map(({ month, net }) => ({ month, net }))}
           currency={currency}

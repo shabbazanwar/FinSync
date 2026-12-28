@@ -86,6 +86,8 @@ model Transaction {
   category  String
   note      String?
   date      DateTime
+  // Set when a subscription logged this entry automatically.
+  subscriptionId String?
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 

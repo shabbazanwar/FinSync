@@ -5,6 +5,7 @@ type TransactionLite = {
   type: "INCOME" | "EXPENSE";
   amount: number;
   date: Date;
+  subscriptionId?: string | null;
 };
 
 type SubscriptionLite = {
@@ -22,10 +23,8 @@ export type ForecastPoint = {
 /**
  * Historical balance is the true running total of every transaction up to
  * each month-end. The projection then assumes the trailing-3-month average
- * income/expense run-rate continues, plus known active subscriptions
- * (expenses subtract, income adds) — a deliberate simplification (some of
- * that amount may already be reflected in historical averages) rather than
- * reconciling subscriptions against past transactions one by one.
+ * income/expense run-rate of one-off entries continues, plus active
+ * subscriptions (expenses subtract, income adds).
  */
 export function buildForecast(
   allTransactions: TransactionLite[],
@@ -45,7 +44,11 @@ export function buildForecast(
   }
 
   const trailingStart = subMonths(now, 3);
-  const trailing = allTransactions.filter((t) => t.date >= trailingStart);
+  // Subscription entries are left out here: active ones are added below, and
+  // cancelled ones shouldn't carry into the future.
+  const trailing = allTransactions.filter(
+    (t) => t.date >= trailingStart && !t.subscriptionId
+  );
   const avgIncome =
     trailing.filter((t) => t.type === "INCOME").reduce((s, t) => s + t.amount, 0) / 3;
   const avgExpense =

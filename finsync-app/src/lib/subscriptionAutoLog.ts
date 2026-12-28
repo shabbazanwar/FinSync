@@ -30,6 +30,7 @@ export async function processRecurringSubscriptions(userId: string) {
       prisma.transaction.createMany({
         data: dates.map((date) => ({
           userId,
+          subscriptionId: sub.id,
           type: sub.type,
           amount: sub.amount,
           category: sub.category,

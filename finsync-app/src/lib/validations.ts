@@ -54,7 +54,7 @@ export const savingsGoalSchema = z.object({
   title: z.string().trim().min(1),
   targetAmount: z.number().int().positive(),
   currentAmount: z.number().int().nonnegative().optional(),
-  deadline: z.coerce.date().optional(),
+  deadline: z.coerce.date().nullable().optional(),
 });
 
 export const subscriptionSchema = z.object({
