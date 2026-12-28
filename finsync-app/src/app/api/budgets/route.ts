@@ -1,3 +1,4 @@
+import { allowWrite, tooManyRequests } from "@/lib/rateLimit";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { budgetSchema } from "@/lib/validations";
@@ -24,6 +25,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const body = await request.json();
   const parsed = budgetSchema.safeParse(body);

@@ -8,7 +8,7 @@ export async function PATCH(request: Request) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
 
-  if (!rateLimit(`password-change:${session.user.id}`, 10, 15 * 60 * 1000)) {
+  if (!(await rateLimit(`password-change:${session.user.id}`, 10, 15 * 60 * 1000))) {
     return Response.json(
       { error: "Too many attempts. Try again later." },
       { status: 429 }

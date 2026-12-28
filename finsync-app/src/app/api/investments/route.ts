@@ -1,3 +1,4 @@
+import { allowWrite, tooManyRequests } from "@/lib/rateLimit";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { investmentData } from "@/lib/investmentInput";
@@ -18,6 +19,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const { data, error } = await investmentData(session.user.id, await request.json());
   if (!data) return Response.json({ error }, { status: 400 });

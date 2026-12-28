@@ -144,10 +144,10 @@ export function GoalsManager({
         <h2 className="text-sm font-semibold">{editingId ? "Edit goal" : "New savings goal"}</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="goal-title" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Title
           </label>
-          <input
+          <input id="goal-title"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -157,10 +157,10 @@ export function GoalsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="goal-target-amount" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Target amount
           </label>
-          <input
+          <input id="goal-target-amount"
             type="number"
             min="0"
             step="0.01"
@@ -172,10 +172,10 @@ export function GoalsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="goal-deadline-optional" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Deadline (optional)
           </label>
-          <input
+          <input id="goal-deadline-optional"
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
@@ -263,6 +263,7 @@ export function GoalsManager({
                       min="0"
                       step="0.01"
                       placeholder="Amount"
+                      aria-label={`Amount for ${g.title}`}
                       value={contribution[g.id] ?? ""}
                       onChange={(e) =>
                         setContribution((prev) => ({

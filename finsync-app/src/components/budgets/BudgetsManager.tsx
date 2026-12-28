@@ -114,10 +114,10 @@ export function BudgetsManager({
         <h2 className="text-sm font-semibold">Set a monthly budget</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="budget-category" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
-          <Select
+          <Select id="budget-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -131,10 +131,10 @@ export function BudgetsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="budget-monthly-limit" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Monthly limit
           </label>
-          <input
+          <input id="budget-monthly-limit"
             type="number"
             min="0"
             step="0.01"

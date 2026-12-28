@@ -146,6 +146,15 @@ model Notification {
   @@index([userId, read])
 }
 
+// Request counts, shared by every server instance.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
 enum BillingCycle {
   WEEKLY
   MONTHLY

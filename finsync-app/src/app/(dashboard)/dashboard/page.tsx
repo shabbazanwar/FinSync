@@ -26,6 +26,11 @@ export default async function DashboardPage() {
 
   await refreshPrices(userId);
 
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { username: true },
+  });
+
   const now = new Date();
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
@@ -137,7 +142,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="animate-fade-up text-2xl font-semibold">
-        Welcome back{session?.user.name ? `, ${session.user.name}` : ""}
+        Welcome back{user?.username ? `, ${user.username}` : ""}
       </h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">

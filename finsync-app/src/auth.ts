@@ -32,7 +32,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // null) rather than surfacing a distinct error keeps the response
         // identical to "wrong password", per Auth.js's own guidance against
         // hinting at why a login attempt failed.
-        if (!rateLimit(`login:${identifier.toLowerCase()}`, 10, 15 * 60 * 1000)) {
+        if (!(await rateLimit(`login:${identifier.toLowerCase()}`, 10, 15 * 60 * 1000))) {
           return null;
         }
 

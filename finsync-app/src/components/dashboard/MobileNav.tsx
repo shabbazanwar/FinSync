@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { HiOutlineLogout, HiOutlinePlus, HiViewGrid } from "react-icons/hi";
-import { Logo } from "@/components/Logo";
+import { HiOutlineLogout, HiOutlineX, HiViewGrid } from "react-icons/hi";
+import { Logo, LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 type NavLink = { href: string; label: string; icon: React.ComponentType<{ className?: string }> };
@@ -15,7 +15,7 @@ type NavLink = { href: string; label: string; icon: React.ComponentType<{ classN
 const BAR = [
   { href: "/dashboard", label: "Home" },
   { href: "/subscriptions", label: "Subs" },
-  { href: "/transactions", label: "History" },
+  { href: "/transactions", label: "Transactions" },
   { href: "/settings", label: "Profile" },
 ];
 
@@ -74,7 +74,7 @@ export function MobileNav({ links, userName }: { links: NavLink[]; userName?: st
         href={href}
         onClick={() => setOpen(false)}
         aria-current={active ? "page" : undefined}
-        className={`flex flex-1 flex-col items-center gap-1 pt-3 pb-1 text-[11px] font-semibold transition-colors ${
+        className={`flex min-w-0 flex-1 flex-col items-center gap-1 pt-3 pb-1 text-[10px] tracking-tight font-semibold transition-colors ${
           active ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-gray-500"
         }`}
       >
@@ -161,7 +161,7 @@ export function MobileNav({ links, userName }: { links: NavLink[]; userName?: st
       <div className="fixed inset-x-0 bottom-0 z-50 pb-[env(safe-area-inset-bottom)]">
         <div className="flex border-t border-gray-200 bg-white px-2 dark:border-gray-800 dark:bg-gray-950">
           {BAR.slice(0, 2).map(barItem)}
-          <div className="w-24 shrink-0" />
+          <div className="w-20 shrink-0" />
           {BAR.slice(2).map(barItem)}
         </div>
         {/* The dip in the bar that the menu button sits in. */}
@@ -174,7 +174,9 @@ export function MobileNav({ links, userName }: { links: NavLink[]; userName?: st
           aria-controls="all-menu"
           className="absolute -top-7 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-900/30"
         >
-          <HiOutlinePlus className={`h-7 w-7 transition-transform duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${open ? "rotate-[135deg]" : ""}`} />
+          {/* The logo, which turns into a close mark while the menu is open. */}
+          <LogoMark className={`absolute h-10 w-10 transition-[rotate,scale,opacity] duration-300 ${open ? "rotate-90 scale-50 opacity-0" : ""}`} />
+          <HiOutlineX className={`h-7 w-7 transition-[rotate,scale,opacity] duration-300 ${open ? "" : "-rotate-90 scale-50 opacity-0"}`} />
         </button>
       </div>
     </div>

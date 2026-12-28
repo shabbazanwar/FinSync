@@ -39,10 +39,15 @@ export default function LoginPage() {
     }
 
     setStage("welcome");
+    // The form accepts an email too, so ask for the username to greet them by.
+    const username: string = await fetch("/api/user")
+      .then((r) => r.json())
+      .then((u) => u.username ?? "")
+      .catch(() => "");
     await pause(600);
     const button = document.querySelector<HTMLElement>(".ui-login");
     const side = document.querySelector<HTMLElement>("[data-form-side]");
-    if (button && side) await startTakeover(side, button, "");
+    if (button && side) await startTakeover(side, button, username);
     router.push("/dashboard");
     router.refresh();
   }

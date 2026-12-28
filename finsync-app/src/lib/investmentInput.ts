@@ -1,4 +1,5 @@
 import { liveValue, supportsLivePrice } from "@/lib/prices";
+import { rateLimit } from "@/lib/rateLimit";
 import { investmentSchema } from "@/lib/validations";
 
 /** Validates a holding and, if it has a symbol, prices it. */
@@ -14,6 +15,10 @@ export async function investmentData(userId: string, body: unknown) {
   }
   if (!quantity || !supportsLivePrice(data.type)) {
     return { error: "Live prices need a quantity and a stock, ETF or crypto holding" };
+  }
+
+  if (!(await rateLimit(`price:${userId}`, 20, 10 * 60 * 1000))) {
+    return { error: "Too many price lookups. Try again in a few minutes." };
   }
 
   const value = await liveValue(userId, { type: data.type, symbol, quantity });

@@ -1,3 +1,4 @@
+import { allowWrite, tooManyRequests } from "@/lib/rateLimit";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { savingsGoalSchema } from "@/lib/validations";
@@ -8,6 +9,7 @@ export async function PATCH(
 ) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const { id } = await params;
   const existing = await prisma.savingsGoal.findUnique({ where: { id } });
@@ -42,6 +44,7 @@ export async function DELETE(
 ) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const { id } = await params;
   const existing = await prisma.savingsGoal.findUnique({ where: { id } });

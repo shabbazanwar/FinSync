@@ -91,10 +91,10 @@ export function SettingsManager({
         <h2 className="text-sm font-semibold">Profile</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="set-name" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Name
           </label>
-          <input
+          <input id="set-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -102,11 +102,11 @@ export function SettingsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="set-username" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Username
           </label>
           <CopyButton value={username} label="Copy username" />
-          <input
+          <input id="set-username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             minLength={3}
@@ -118,10 +118,10 @@ export function SettingsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="set-email" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Email
           </label>
-          <input
+          <input id="set-email"
             value={email}
             disabled
             className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-400 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-500"
@@ -129,10 +129,10 @@ export function SettingsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="set-currency" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Currency
           </label>
-          <Select
+          <Select id="set-currency"
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -175,7 +175,7 @@ export function SettingsManager({
         <h2 className="text-sm font-semibold">Change password</h2>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="currentPassword" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Current password
           </label>
           <PasswordInput
@@ -187,7 +187,7 @@ export function SettingsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="newPassword" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             New password
           </label>
           <PasswordInput

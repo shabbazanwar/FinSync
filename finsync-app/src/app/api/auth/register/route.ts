@@ -4,7 +4,7 @@ import { signUpSchema } from "@/lib/validations";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
-  if (!rateLimit(`register:${clientIp(request)}`, 5, 60 * 60 * 1000)) {
+  if (!(await rateLimit(`register:${clientIp(request)}`, 5, 60 * 60 * 1000))) {
     return Response.json(
       { error: "Too many attempts. Try again later." },
       { status: 429 }

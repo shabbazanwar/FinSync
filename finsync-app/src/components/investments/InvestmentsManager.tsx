@@ -166,10 +166,10 @@ export function InvestmentsManager({
           <h2 className="text-sm font-semibold">{editingId ? "Edit holding" : "Add a holding"}</h2>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+            <label htmlFor="holding-name" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Name
             </label>
-            <input
+            <input id="holding-name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -179,10 +179,10 @@ export function InvestmentsManager({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+            <label htmlFor="holding-type" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Type
             </label>
-            <Select
+            <Select id="holding-type"
               value={type}
               onChange={(e) => setType(e.target.value as Investment["type"])}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -196,10 +196,10 @@ export function InvestmentsManager({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+            <label htmlFor="holding-cost-basis" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Cost basis
             </label>
-            <input
+            <input id="holding-cost-basis"
               type="number"
               min="0"
               step="0.01"
@@ -244,10 +244,10 @@ export function InvestmentsManager({
 
           {!tracking && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+              <label htmlFor="holding-current-value" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
                 Current value
               </label>
-              <input
+              <input id="holding-current-value"
                 type="number"
                 min="0"
                 step="0.01"

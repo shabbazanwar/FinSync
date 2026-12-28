@@ -1,3 +1,4 @@
+import { allowWrite, tooManyRequests } from "@/lib/rateLimit";
 import { NextRequest } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const body = await request.json();
   const parsed = transactionSchema.safeParse(body);

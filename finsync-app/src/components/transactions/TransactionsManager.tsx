@@ -158,10 +158,10 @@ export function TransactionsManager({
         />
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="tx-amount" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Amount
           </label>
-          <input
+          <input id="tx-amount"
             type="number"
             min="0"
             step="0.01"
@@ -173,10 +173,10 @@ export function TransactionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="tx-category" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
-          <Select
+          <Select id="tx-category"
             value={form.category}
             onChange={(e) =>
               setForm((f) => ({ ...f, category: e.target.value }))
@@ -192,10 +192,10 @@ export function TransactionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="tx-date" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Date
           </label>
-          <input
+          <input id="tx-date"
             type="date"
             required
             value={form.date}
@@ -205,10 +205,10 @@ export function TransactionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="tx-note-optional" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Note (optional)
           </label>
-          <input
+          <input id="tx-note-optional"
             value={form.note}
             onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"

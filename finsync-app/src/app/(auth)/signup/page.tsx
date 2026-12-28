@@ -56,7 +56,7 @@ export default function SignUpPage() {
     await pause(600);
     const button = document.querySelector<HTMLElement>(".ui-login");
     const side = document.querySelector<HTMLElement>("[data-form-side]");
-    if (button && side) await startTakeover(side, button, name);
+    if (button && side) await startTakeover(side, button, username);
     router.push("/dashboard");
     router.refresh();
   }

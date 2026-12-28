@@ -178,10 +178,10 @@ export function SubscriptionsManager({
         />
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="sub-name" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Name
           </label>
-          <input
+          <input id="sub-name"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -191,10 +191,10 @@ export function SubscriptionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="sub-amount" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Amount
           </label>
-          <input
+          <input id="sub-amount"
             type="number"
             min="0"
             step="0.01"
@@ -206,10 +206,10 @@ export function SubscriptionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="sub-billing-cycle" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Billing cycle
           </label>
-          <Select
+          <Select id="sub-billing-cycle"
             value={billingCycle}
             onChange={(e) =>
               setBillingCycle(e.target.value as Subscription["billingCycle"])
@@ -223,10 +223,10 @@ export function SubscriptionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="sub-next-date" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Next {type === "INCOME" ? "payment" : "billing"} date
           </label>
-          <input
+          <input id="sub-next-date"
             type="date"
             required
             value={nextBillingDate}
@@ -236,10 +236,10 @@ export function SubscriptionsManager({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label htmlFor="sub-category" className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
             Category
           </label>
-          <Select
+          <Select id="sub-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"

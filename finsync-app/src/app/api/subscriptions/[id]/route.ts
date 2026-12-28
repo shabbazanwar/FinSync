@@ -1,3 +1,4 @@
+import { allowWrite, tooManyRequests } from "@/lib/rateLimit";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -9,6 +10,7 @@ export async function PATCH(
 ) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const { id } = await params;
   const existing = await prisma.subscription.findUnique({ where: { id } });
@@ -44,6 +46,7 @@ export async function DELETE(
 ) {
   const session = await auth();
   if (!session?.user) return new Response(null, { status: 401 });
+  if (!(await allowWrite(session.user.id))) return tooManyRequests();
 
   const { id } = await params;
   const existing = await prisma.subscription.findUnique({ where: { id } });
